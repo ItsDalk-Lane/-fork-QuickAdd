@@ -19,9 +19,8 @@ import {
 } from "./collectChoiceRequirements";
 import type { FormAnswer } from "src/interactive/promptProvider";
 import { QA_INTERNAL_DATE_ORIGIN } from "src/constants";
-import { normalizeDateOrigin, type RunClocks } from "src/types/dateOrigin";
-import { dateOriginForPick } from "src/types/dateOriginPresets";
-import { planDateOrigin } from "src/utils/resolveDateOrigin";
+import type { RunClocks } from "src/types/dateOrigin";
+import { dateOriginInput, planDateOrigin } from "src/utils/resolveDateOrigin";
 import { buildDiscoveryFormPlan, storeDiscoveryFormAnswers } from "./discoveryFormPlan";
 import { hasActivePreparedChoiceInputs } from "./preparedChoiceInputs";
 
@@ -36,12 +35,10 @@ function previewRunClocks(
 	choiceExecutor: IChoiceExecutor,
 	values: Record<string, unknown>,
 ): RunClocks | undefined {
-	const setting = choiceExecutor.pickDate
-		? dateOriginForPick(normalizeDateOrigin(choice.dateOrigin))
-		: normalizeDateOrigin(choice.dateOrigin);
+	const { setting, clocks } = dateOriginInput(choice, choiceExecutor);
 	const plan = planDateOrigin({
 		setting,
-		clocks: choiceExecutor.clocks,
+		clocks,
 		variables: new Map<string, unknown>([
 			...choiceExecutor.variables,
 			...Object.entries(values),
@@ -49,7 +46,7 @@ function previewRunClocks(
 		reservedSeed:
 			setting?.kind === "ask" ? values[QA_INTERNAL_DATE_ORIGIN] : undefined,
 	});
-	if (plan.status !== "set") return choiceExecutor.clocks;
+	if (plan.status !== "set") return clocks;
 	return { now: choiceExecutor.clocks?.now ?? new Date(), date: plan.date };
 }
 
@@ -221,6 +218,9 @@ export async function runOnePagePreflight(
 		// provider instead of the Obsidian modal. Multi-select FILE answers stay as
 		// arrays across this internal boundary so display labels are never parsed.
 		const provider = choiceExecutor.promptProvider;
+		// Nobody is at the window in a non-interactive run. Each prompt then
+		// aborts and names the input to pass.
+		if (!provider && choiceExecutor.interactive === false) return false;
 		let modal: OnePageInputModal | null = null;
 		let values: Record<string, FormAnswer>;
 		if (provider) {
