@@ -365,13 +365,13 @@ async function maybeReconcileNoteLocation(
 		if (!isCreatableFilePath(targetPath)) return;
 
 		const shouldMove = await confirmAction(app, {
-				title: t("svelteCards.moveNoteTitle"),
-				message: t("svelteCards.moveNoteBody", {
-					choice: choice.name,
-					target: targetPath,
-					path: file.path,
-				}),
-				action: t("svelteCards.moveNoteAction"),
+			title: t("svelteCards.moveNoteTitle"),
+			message: t("svelteCards.moveNoteBody", {
+				choice: choice.name,
+				target: targetPath,
+				path: file.path,
+			}),
+			action: t("svelteCards.moveNoteAction"),
 			destructive: false,
 		});
 		if (!shouldMove) return;
