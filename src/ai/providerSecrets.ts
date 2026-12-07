@@ -1,40 +1,14 @@
 import type { App } from "obsidian";
 import { log } from "src/logger/logManager";
-import { t } from "src/i18n";
-import type { AIProvider } from "./Provider";
+import { slugifyProviderId, type AIProvider } from "./Provider";
+import { readSecretStorageEntry } from "src/utils/secretStorage";
+import { t } from "../i18n";
 
 const SECRET_PREFIX = "quickadd-ai";
 
-function toSecretId(value: string): string {
-	const normalized = value
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
-	return normalized || "provider";
-}
-
 function buildSecretBase(provider: AIProvider): string {
 	const name = provider.name?.trim() || "provider";
-	return `${SECRET_PREFIX}-${toSecretId(name)}`;
-}
-
-async function readSecretStorageEntry(
-	app: App | undefined,
-	secretName: string,
-): Promise<string | null> {
-	if (!app?.secretStorage?.getSecret) return null;
-
-	try {
-		return await Promise.resolve(app.secretStorage.getSecret(secretName));
-	} catch (err) {
-		log.logWarning(
-			t("errors.secretStorageReadFailed", {
-				name: secretName,
-				error: (err as Error).message ?? String(err),
-			}),
-		);
-		return null;
-	}
+	return `${SECRET_PREFIX}-${slugifyProviderId(name)}`;
 }
 
 export async function resolveProviderApiKey(

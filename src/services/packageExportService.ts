@@ -1,8 +1,7 @@
-import { packageSecretOptionNames } from "./packageAssets";
+import { isScannableTemplateAsset, packageSecretOptionNames } from "./packageAssets";
 import type { App } from "obsidian";
 import { normalizePath } from "obsidian";
-import { confirmAction } from "../gui/confirmAction";
-import { t } from "../i18n";
+import { MAX_TEMPLATE_INCLUSION_DEPTH } from "../constants";
 import { log } from "../logger/logManager";
 import type IChoice from "../types/choices/IChoice";
 import type IMultiChoice from "../types/choices/IMultiChoice";
@@ -22,12 +21,12 @@ import {
 	collectFileDependencies,
 	collectScriptDependencies,
 } from "../utils/packageTraversal";
-import { hasTemplateExtension } from "../utils/templateFolderUtils";
 import { collectTemplateIncludePaths } from "../utils/templateIncludes";
 import { escapesVaultBoundary } from "../utils/vaultPathBoundary";
 import {
 	stripUserScriptSecretRefsFromChoice
 } from "../utils/userScriptSecrets";
+import { t } from "../i18n";
 
 export interface BuildPackageOptions {
 	choices: IChoice[];
@@ -162,10 +161,8 @@ function collectAssetDescriptors(
 }
 
 // A template can itself say `{{TEMPLATE:other.md}}`, and that one can too. Walk
-// the bundled Markdown until nothing new turns up; the depth cap mirrors the
-// formatter's own inclusion limit so a self-including note cannot spin forever.
-const MAX_INCLUDE_ROUNDS = 10;
-
+// the bundled Markdown until nothing new turns up, as deep as the formatter
+// resolves includes.
 async function bundleTransitiveIncludes(
 	app: App,
 	assets: EncodedAssets,
@@ -173,8 +170,8 @@ async function bundleTransitiveIncludes(
 	const known = new Set(assets.encodedAssets.map((asset) => asset.originalPath));
 	for (const missing of assets.missingAssets) known.add(missing.path);
 
-	let frontier = assets.encodedAssets.filter(isIncludeScannable);
-	for (let round = 0; round < MAX_INCLUDE_ROUNDS && frontier.length > 0; round++) {
+	let frontier = assets.encodedAssets.filter((asset) => isScannableTemplateAsset(asset));
+	for (let round = 0; round < MAX_TEMPLATE_INCLUSION_DEPTH && frontier.length > 0; round++) {
 		const next: AssetDescriptor[] = [];
 		for (const asset of frontier) {
 			for (const path of collectTemplateIncludePaths(decodeFromBase64(asset.content))) {
@@ -187,18 +184,8 @@ async function bundleTransitiveIncludes(
 		const encoded = await encodeAssets(app, next);
 		assets.encodedAssets.push(...encoded.encodedAssets);
 		assets.missingAssets.push(...encoded.missingAssets);
-		frontier = encoded.encodedAssets.filter(isIncludeScannable);
+		frontier = encoded.encodedAssets.filter((asset) => isScannableTemplateAsset(asset));
 	}
-}
-
-// The formatter runs over whatever file a template path names (`.md`,
-// `.canvas` or `.base`), so includes inside any of them resolve at run time. A
-// script's body (even a `.md` note-script) never has its includes resolved.
-function isIncludeScannable(asset: QuickAddPackageAsset): boolean {
-	return (
-		(asset.kind === "template" || asset.kind === "capture-template") &&
-		hasTemplateExtension(asset.originalPath)
-	);
 }
 
 async function encodeAssets(
@@ -213,7 +200,7 @@ async function encodeAssets(
 		// is reported missing and never reaches the adapter.
 		if (escapesVaultBoundary(path)) {
 			missingAssets.push({ path, kind });
-			log.logWarning(t("update.exportSkippedOutside", { kind, path }));
+			log.logWarning(t("errors.exportSkippedOutside", { kind, path }));
 			continue;
 		}
 		try {
@@ -263,8 +250,7 @@ function pruneChoiceTree(
 	}
 
 	multi.choices = multi.choices
-		// Same hole as the import side: a `null` in the folder's list is not a
-		// choice and must not be dereferenced (#1566).
+		// A `null` in the folder's list is not a choice and must not be dereferenced.
 		.filter((child) => isChoiceLike(child) && includedIds.has(child.id))
 		.map((child) => {
 			pruneChoiceTree(child, includedIds);
@@ -277,31 +263,19 @@ export interface WritePackageOptions {
 	 * Invoked when the target path already exists, so the caller can confirm the
 	 * overwrite before any data is replaced. Returning false aborts the write
 	 * (writePackageToVault throws so the caller can report a clean cancellation).
-	 * Defaults to a Yes/No prompt. Injectable for tests / non-interactive callers.
 	 */
-	confirmOverwrite?: (normalizedPath: string) => Promise<boolean>;
+	confirmOverwrite: (normalizedPath: string) => Promise<boolean>;
 }
 
 export interface WritePackageResult {
 	overwritten: boolean;
 }
 
-async function defaultConfirmOverwrite(
-	app: App,
-	normalizedPath: string,
-): Promise<boolean> {
-	return confirmAction(app, {
-		title: t("packageManager.exportConfirmOverwriteTitle"),
-		message: t("packageManager.exportConfirmOverwriteBody", { path: normalizedPath }),
-		action: t("packageManager.exportOverwriteAction"),
-	});
-}
-
 export async function writePackageToVault(
 	app: App,
 	pkg: QuickAddPackage,
 	outputPath: string,
-	options: WritePackageOptions = {},
+	options: WritePackageOptions,
 ): Promise<WritePackageResult> {
 	const normalizedPath = normalizePath(outputPath.trim());
 	if (!normalizedPath) {
@@ -310,10 +284,7 @@ export async function writePackageToVault(
 
 	const overwriting = await app.vault.adapter.exists(normalizedPath);
 	if (overwriting) {
-		const confirm =
-			options.confirmOverwrite ??
-			((path: string) => defaultConfirmOverwrite(app, path));
-		const confirmed = await confirm(normalizedPath);
+		const confirmed = await options.confirmOverwrite(normalizedPath);
 		if (!confirmed) {
 			throw new Error(t("packageManager.exportSaveCancelledExists", { path: normalizedPath }));
 		}

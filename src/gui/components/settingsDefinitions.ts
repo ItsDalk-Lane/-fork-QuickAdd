@@ -9,7 +9,7 @@ import { createDocsLink, DOCS_URLS, openDocsUrl } from "../../docs";
 import { t } from "../../i18n";
 
 /** Declarative control keys for fields nested under `ai` (see the tab's store bridge). */
-export type AISettingsKey = `ai.${Extract<
+type AISettingsKey = `ai.${Extract<
 	keyof QuickAddSettings["ai"],
 	"showAssistant" | "confirmToolCalls" | "promptTemplatesFolderPath"
 >}`;
@@ -37,11 +37,8 @@ export function createSettingDefinitions(
 		{
 			type: "group",
 			heading: t("settings.group.choicesAndPackages"),
-			// QuickAdd's power surface is syntax you have to learn ({{VALUE}},
-			// {{DATE}}, capture targets, ...) and until now the manual was reachable
-			// from exactly one place in the whole plugin (issue #1541). A help icon
-			// on the first heading is Obsidian's own idiom for this, and it costs the
-			// page no vertical space, so the choices list stays the focus.
+			// A help icon on the first heading is Obsidian's own idiom for reaching
+			// the manual, and it costs the page no vertical space.
 			extraButtons: [
 				(button) =>
 					button
@@ -74,8 +71,6 @@ export function createSettingDefinitions(
 				},
 				{
 					name: t("settings.items.onePageInput.name"),
-					// The trailing sentence used to read "See One-page Inputs in the
-					// docs." as plain, unlinked prose (issue #1541).
 					desc: descWithDocsLink(
 						t("settings.items.onePageInput.descPrefix"),
 						DOCS_URLS.onePageInputs,
@@ -156,7 +151,7 @@ export function createSettingDefinitions(
 }
 
 /**
- * Settings most vaults never change (#2017), kept one level down so the main
+ * Settings most vaults never change, kept one level down so the main
  * tab stays short. Settings search still finds them.
  */
 function advancedPage(render: SettingsRenderers): SettingDefinitionPage<SettingsKey> {

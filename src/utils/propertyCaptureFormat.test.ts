@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	effectivePropertyValueFormat,
 	inheritPropertyValueType,
+	stringifyPropertyTokenValue,
 	untypedPropertyValueVariable,
 } from "./propertyCaptureFormat";
 import type ICaptureChoice from "../types/choices/ICaptureChoice";
@@ -19,6 +20,21 @@ describe("property input type inheritance", () => {
 	it("keeps an unregistered property as plain text and retains named variable identity", () => {
 		expect(inheritPropertyValueType("{{VALUE:rating}}", null)).toBe("{{VALUE:rating}}");
 		expect(untypedPropertyValueVariable("{{VALUE:rating|label:Score}}" )).toBe("rating");
+	});
+});
+
+describe("{{PROPERTY}} expansion of the current value", () => {
+	it("stringifies lists as one item per line and scalars as text", () => {
+		expect(stringifyPropertyTokenValue(["a", "b"])).toBe("a\nb");
+		expect(stringifyPropertyTokenValue([])).toBe("");
+		expect(stringifyPropertyTokenValue(undefined)).toBe("");
+		expect(stringifyPropertyTokenValue(null)).toBe("");
+		expect(stringifyPropertyTokenValue("hello")).toBe("hello");
+		expect(stringifyPropertyTokenValue(42)).toBe("42");
+		expect(stringifyPropertyTokenValue(true)).toBe("true");
+	});
+	it("aborts when an existing list item contains a line break", () => {
+		expect(() => stringifyPropertyTokenValue(["a\nb", "c"])).toThrow(/line break/);
 	});
 });
 

@@ -59,6 +59,9 @@ const en = {
 		testing: "Testing…",
 		thisProvider: "this provider",
 		untitledProvider: "Untitled provider",
+		askMe: "Ask me",
+		retiredOption: "{name} (retired)",
+		missingModelOption: "(missing) {label}",
 },
 	command: {
 		run: "Run",
@@ -119,9 +122,12 @@ const en = {
 		optionsListAria: "Options",
 		suggestionsAria: "Suggestions",
 		aliasFlair: "Alias",
+		addCustomOption: "Add “{label}”",
 		searchOptionsPlaceholder: "Search options...",
 		enterValueToAdd: "Enter a value to add.",
 		peekAtNote: "Peek at note",
+		peekCompact: "Peek",
+		peekAtNoteAria: "Peek at the note. Your draft stays.",
 		typeToSearch: "Type to search…",
 		nounFolder: "folder",
 		nounChoice: "choice",
@@ -131,6 +137,10 @@ const en = {
 	onePageInput: {
 		optionalBadge: " (optional)",
 		chooseFileForField: "QuickAdd: Choose a file for \"{label}\".",
+		chooseOptionForField: "QuickAdd: Choose an option for \"{label}\".",
+		multiSearchOrAdd: "Search or type to add...",
+		multiSearchAndSelect: "Search and select...",
+		removePick: "Remove {label}",
 		note: "Note",
 		notePlaceholder: "Search notes or create new note",
 		noteSearchUnavailable: "Note search is unavailable. Type a new note title.",
@@ -183,8 +193,6 @@ const en = {
 			name: "Run on startup",
 			desc: "Execute this macro when Obsidian starts",
 		},
-		relativeOffsetPlaceholder: "-2",
-		relativeOffsetUnitPlaceholder: "day",
 
 		// ConditionalBranchEditorModal.ts
 		closeButton: "Close",
@@ -194,6 +202,8 @@ const en = {
 		editBranchTitle: "Edit {branch} commands",
 		branchThen: "Then branch",
 		branchElse: "Else branch",
+		thenCount: "Then: {count}",
+		elseCount: "Else: {count}",
 		conditionType: {
 			name: "Condition type",
 			desc: "Choose how this condition should be evaluated.",
@@ -346,6 +356,7 @@ const en = {
 		lastMonth: "Last month",
 		custom: "Custom…",
 		aVariable: "A variable…",
+		dayPlaceholder: "day",
 	},
 	choiceCommands: {
 		commandPalette: "Add to command palette",
@@ -365,9 +376,9 @@ const en = {
 	openFile: {
 		title: "Open file command settings",
 		whereToOpen: {
-			reuse: "Reuse active tab",
+			reuse: "Reuse current tab",
 			tab: "New tab",
-			split: "Split",
+			split: "Split pane",
 			window: "New window",
 			leftSidebar: "Left sidebar",
 			rightSidebar: "Right sidebar",
@@ -409,9 +420,6 @@ const en = {
 		},
 		noProvidersYet: "No providers yet. Add one to use AI commands.",
 		retiredCount: "{count} retired",
-		thisProvider: "this provider",
-		deleteProviderWarn:
-			"Commands that use its models will need another model.",
 		defaultsHeading: "Defaults",
 		providers: {
 			name: "Providers",
@@ -529,8 +537,6 @@ const en = {
 		settingsTitle: "AI Assistant settings",
 		docsLink: "Docs",
 		browseModelsTitle: "Browse models for {provider}",
-		samplingParamsRejected:
-			"{model} doesn't accept the {labels} setting{labelSuffix}, so QuickAdd retried without {pronoun}. You can remove {pronoun} from this command's advanced settings.",
 		samplingParamsRejectedChat:
 			"{model} doesn't accept the {labels} setting{labelSuffix}, so QuickAdd retried without {pronoun}.",
 		toolConfirmArgs:
@@ -579,6 +585,10 @@ const en = {
 		selectOneModel: "Select at least one model.",
 		noModelsSelected: "No models selected to import.",
 		customProviderAdded: "Custom provider added. Click Edit to configure.",
+		customProviderAddedOpenList: "Custom provider added. Open it in the list to configure it.",
+		took: "Took {elapsed}.",
+		systemPromptLiteralNote:
+			"QuickAdd sends the system prompt to the model as written - format syntax like {{DATE}} is not resolved here. Only the prompt template is formatted.",
 	},
 
 	choiceBuilder: {
@@ -673,8 +683,6 @@ const en = {
 			recognizedPicker: "Recognized filtered picker: {summary}.",
 		},
 		captureForm: {
-			templateFormatSyntaxHint: "Contains format syntax — resolved at run time.",
-			templateNotFound: "Template not found",
 			selectionFollowGlobal: "Follow global setting",
 			selectionUse: "Use selection",
 			selectionIgnore: "Ignore selection",
@@ -982,6 +990,9 @@ const en = {
 	},
 
 	promptPeek: {
+		peekTooltip: "Look at the note without losing this draft. {shortcut}",
+		peekTooltipNoShortcut: "Look at the note without losing this draft.",
+		returnHint: "{shortcut} returns to the prompt",
 		returnButton: "Return",
 		returnTooltip: "Go back to the prompt without inserting",
 		dropTooltip: "Drop the selected text into your draft and return",
@@ -998,6 +1009,103 @@ const en = {
 		hint: "Look at the note, copy or select text, then come back. Your draft is still there.",
 	},
 
+	rowActions: {
+		configure: "Configure {name}",
+		configureUntitled: "Configure",
+		duplicate: "Duplicate {name}",
+		duplicateUntitled: "Duplicate",
+		delete: "Delete {name}",
+		deleteUntitled: "Delete",
+		moreOptions: "More options for {name}",
+		moreOptionsUntitled: "More options",
+		commandPalette: "Command palette: {name}",
+		commandPaletteUntitled: "Command palette",
+		reorder: "Reorder {name}",
+		reorderUntitled: "Reorder",
+		removeFolder: "Remove folder {name}",
+		editConditionFor: "Edit condition for {name}",
+		editThenBranchFor: "Edit then branch for {name}",
+		editElseBranchFor: "Edit else branch for {name}",
+	},
+	promptScope: {
+		noteTitle: {
+			ask: "Note title",
+			hint: "Title for the new note",
+			partOf: "Part of the new note's title",
+		},
+		captureTarget: {
+			// "Capture to" also accepts `property:`, `#tag` and `folder:` filters that
+			// drive a note picker, so the copy says "destination" rather than "path".
+			ask: "Capture target",
+			hint: "Where to capture to",
+			partOf: "Part of the capture destination",
+		},
+		captureText: {
+			ask: "Text to capture",
+			hint: "Text to add to the note",
+			partOf: "Part of the text added to the note",
+		},
+		propertyName: { ask: "Property", hint: "Property name", partOf: "Part of the property name" },
+		propertyValue: {
+			ask: "Property value",
+			hint: "Value to capture",
+			partOf: "Part of the property value",
+		},
+		noteBody: {
+			ask: "Note content",
+			hint: "Text inserted into the note",
+			partOf: "Part of the text inserted into the note",
+		},
+		folder: {
+			ask: "Folder",
+			hint: "Folder for the new note",
+			partOf: "Part of the folder path",
+		},
+		templatePath: {
+			ask: "Template",
+			hint: "Path to the template file",
+			partOf: "Part of the template path",
+		},
+		lineTarget: {
+			// The answer is an ANCHOR that is searched for, not the text that gets
+			// written, so both strings say "find".
+			ask: "Line to find",
+			hint: "Existing line to anchor the capture to",
+			partOf: "Part of the line to find",
+		},
+		filePath: { ask: "File to open", hint: "Path to the file to open", partOf: "Part of the file path" },
+	},
+	templateInsertModes: {
+		cursor: {
+			label: "Insert at cursor",
+			description: "Inserts the template at the cursor position in the editor.",
+		},
+		top: {
+			label: "Insert at top",
+			description:
+				"Inserts the template below the note's frontmatter, or at the very top.",
+		},
+		bottom: {
+			label: "Append to bottom",
+			description: "Adds the template content to the end of the note.",
+		},
+		replace: {
+			label: "Replace note content",
+			description: "Replaces the entire note content with the template.",
+		},
+	},
+	editorCommands: {
+		Copy: "Copy",
+		Cut: "Cut",
+		Paste: "Paste",
+		"Paste with format": "Paste with format",
+		"Select active line": "Select active line",
+		"Select link on active line": "Select link on active line",
+		"Move cursor to file start": "Move cursor to file start",
+		"Move cursor to file end": "Move cursor to file end",
+		"Move cursor to line start": "Move cursor to line start",
+		"Move cursor to line end": "Move cursor to line end",
+	},
 	choiceSuggester: {
 		defaultPlaceholder: "Select a choice",
 		previewPlaceholder: "Preview will appear here",
@@ -1032,6 +1140,7 @@ const en = {
 		defaultNewCapture: "New capture",
 		defaultNewMacro: "New macro",
 		defaultNewFolder: "New folder",
+		unreadableFolder: "QuickAdd couldn't read this folder's contents. They're still in data.json.",
 		duplicated: "Duplicated \"{name}\".",
 		toggleAria: "Toggle {name}",
 	},
@@ -1275,6 +1384,7 @@ const en = {
 		missingRefFile: "not bundled and not in your vault",
 		unreferencedFiles: "Unreferenced files",
 		orphanAssetDesc: "bundled but not used by any choice",
+		orphanAssetSuffix: ": bundled but not used by any choice",
 		ackReviewedWithUnbundled:
 			"I have reviewed each bundled script above and trust the source, including scripts that are not included and cannot be shown.",
 		ackReviewed: "I have reviewed each script above and trust the source.",
@@ -1515,6 +1625,8 @@ const en = {
 		whatPackageExporter: "the package exporter",
 		whatPackageImporter: "the package importer",
 		whatFieldPreview: "the preview for this field",
+		whatMacroSettings: "the macro's settings",
+		whatIconSetting: "the icon setting",
 		deleteModelConfirm: "Are you sure you want to delete {name}?",
 		modelNamePrompt: "Model name",
 		maxTokensPrompt: "Max tokens",
@@ -1613,7 +1725,7 @@ const en = {
 	},
 	templater: {
 		settleAdapterFallback: "waitForFileSettle: fallback due to adapter/stat failure – {error}",
-		teardownFailed: "withTemplaterFileCreationSuppressed: teardown failed – {error}",
+		teardownFailed: "{context}: teardown failed – {error}",
 		stopChangingFallback: "waitForFileToStopChanging: fallback due to adapter/stat failure – {error}",
 		rollbackFailed: "Failed to rollback {path} after Templater error: {error}",
 		cursorJumpApiFailed: "jumpToNextTemplaterCursorIfPossible: API failed – {error}",
@@ -1659,6 +1771,7 @@ const en = {
 			nounFolders: "folders",
 			andJoiner: " and ",
 			macroCommandsUnreadable: "QuickAdd couldn't read this macro's commands. Deleting it also deletes whatever is still stored under it in data.json.",
+			folderContentsUnreadable: "QuickAdd couldn't read this folder's contents. Deleting it also deletes whatever is still stored under it in data.json.",
 			deleteMacroWarning: "Deleting this choice will also delete its macro commands.",
 			deleteNoun: "Delete {noun}",
 		secretClearFailed:
@@ -1688,7 +1801,7 @@ const en = {
 		choiceNotFound: "choice '{name}' could not be found.",
 		choiceInvalid: "choice in {name} is invalid",
 		conditionalScriptMustReturnBoolean: "Conditional script '{path}' must return a boolean result.",
-		openFilePathTraversal: "OpenFile: Path traversal not allowed in '{path}'",
+		openFilePathTraversal: "OpenFile: '{path}' points outside the vault",
 		openFileNotFound: "OpenFile: '{path}' does not exist or is not a file",
 		openFileFailed: "OpenFile: Failed to open file '{path}': {error}",
 		fileNotFound: "{path} not found",
@@ -1702,7 +1815,7 @@ const en = {
 		appendLinkTargetNotFound: "Append link target file not found or is not a Markdown file: {path}",
 		multiSelectFormatWarning: "QuickAdd: {{VALUE:…|multi}}, {{FILE:…|multi}} and {{FIELD:…|multi}} in this capture write comma-separated strings by default. Add |format:yaml, |format:markdown, |format:inline or |format:spaced to choose the output explicitly.",
 		noActiveMarkdownEditor: "Capture \"{name}\": no active Markdown editor to insert into.",
-		noActiveMarkdownEditorCommand: "No active Markdown editor.",
+		editorNoActiveMarkdownView: "no active markdown editor.",
 		cleanupClipboardAttachmentFailed: "QuickAdd: failed to clean up clipboard attachment '{path}': {error}",
 		fileExistsUnresolvable: "'{path}' already exists but could not be resolved as a markdown, canvas, or base file.",
 		resolveFileExistsBehaviorFailed: "Could not resolve file exists behavior for '{path}'.",
@@ -1723,9 +1836,7 @@ const en = {
 		postProcessFrontMatterFailed: "Failed to post-process front matter for file {path}: {error}. The file was created successfully, but structured variables may not be properly formatted. This usually happens when variable values contain unexpected types or when Obsidian's YAML processor encounters an issue. Check the console for more details about which variables caused the problem.",
 		skipUnsafeFrontmatterKeyPath: "Skipping front matter assignment for unsafe key path \"{path}\" to avoid prototype pollution.",
 		openDocsFailed: "QuickAdd: Failed to open documentation ({url}): {error}",
-		migrateTemplateFolderFailed: "Failed to migrate template folder path.",
 		nothingSelected: "nothing selected.",
-		noActiveMarkdownView: "no active markdown view.",
 		formattedPasteFailed: "Formatted paste failed. Falling back to plain text: {error}",
 		readClipboardTextFailed: "Failed to read clipboard text: {error}",
 		noInternalLinkOnLine: "no internal link found on line {line}.",
@@ -1734,10 +1845,8 @@ const en = {
 		loadUserScriptFileFailed: "failed to load file {path}.",
 		customCreateRowRenderFailed: "customCreateRow rendering failed: {error}",
 		customRenderItemFailed: "customRenderItem rendering failed: {error}",
-		modelPinnedProviderNoLongerServes:
-			"resolveModel: pinned to provider \"{provider}\" — that provider no longer serves \"{name}\". Falling back to \"{fallback}\".",
-		modelServedByMultipleProviders:
-			"resolveModel: '{name}' is served by multiple providers ({candidates}). Pin one (e.g. {example}) or use a qualified string to keep this stable.",
+		modelPinnedProviderNoLongerServes: "Model \"{name}\" is pinned to provider \"{provider}\", which no longer serves it. Using \"{fallback}\" instead — re-select the model in the command's settings to pin it again.",
+		modelServedByMultipleProviders: "Model \"{name}\" is served by {count} providers; using \"{provider}\". Qualify it to choose explicitly: {candidates}.",
 		namedValueConflictingOptionLists:
 			"Formatter: named value '{name}' is defined more than once with different option lists. Keeping the first definition.",
 		noJsCodeBlock:
@@ -1750,8 +1859,9 @@ const en = {
 		invalidEditorCommandType: "invalid editor command type",
 		qualifiedModelNameShadowed:
 			"resolveModel: '{name}' is served by multiple providers ({candidates}). Did you mean the object form '{ name: \"{name}\", provider: \"{provider}\" }'?",
-		secretStorageReadFailed:
-			"Failed to read SecretStorage entry \"{name}\": {error}",
+		secretStorageReadFailed: "Failed to read {description} \"{name}\": {error}",
+		secretStorageEntry: "SecretStorage entry",
+		userScriptSecretStorageEntry: "user script SecretStorage entry",
 		secretStorageWriteFailed:
 			"Failed to write SecretStorage entry \"{name}\": {error}",
 		suggesterEmptyDisplayValues:
@@ -1773,23 +1883,19 @@ const en = {
 		modelNotFoundWithAnyProvider: "Model {model} not found with any provider.",
 		modelsDevNoProviderMatch: "models.dev does not list a provider that matches {endpoint}.",
 		providerApiAndModelsDevFailed: "Provider API failed ({error}). Fallback to models.dev also failed: {fallbackError}",
-		onlineFeaturesDisabledBrowseModels: "Online features are disabled — enable them to browse provider models.",
+		onlineFeaturesDisabledBrowseModels: "Online features are disabled. Enable them to browse provider models.",
 		providerMissingEndpoint: "Provider is missing an endpoint URL.",
 		providerModelsEndpointEmpty: "The provider's models endpoint did not include any usable models.",
 		providerRejectedModelsRequest: "Provider rejected the models request: {error}",
 		providerModelsResponseNotList: "The provider's models response was not a list.",
-		onlineFeaturesDisabledAIAssistant: "Online features are disabled in settings. Enable them to use the AI Assistant.",
 		tooManyChunkedPrompts: "QuickAdd would split this chunked AI request into more than {limit} prompts, which exceeds the safety limit. Increase the chunk size, use a larger chunk separator, or reduce the input text.",
 		chunkTemplateMissingChunkRef: "The chunked prompt template does not reference the chunk text. Add {{VALUE:chunk}} to your prompt template so each chunk is inserted.",
 		promptOverheadExceedsContext: "The estimated prompt overhead ({overhead} tokens) exceeds the model's entire context window ({context} tokens). Shorten the system prompt or prompt template, or use a model with a larger context window.",
 		chunkedPromptStoppedAfterFailure: "Chunked prompt stopped after an earlier failure.",
 		chunkedRequestExceededRequestLimit: "Chunked AI request exceeded the safety limit of {limit} provider requests.",
-		blockingRequestOnlineDisabled: "Blocking request: Online features are disabled in settings.",
 		invalidToolName: "Invalid tool name \"{name}\". Tool names must match {pattern}.",
-		duplicateToolName: "Duplicate tool name \"{name}\".",
 		agentAlreadyRunning: "This agent is already running a generate() call. Await it, or create a separate agent for concurrent runs.",
 		concurrentStatefulRuns: "Another AI run with assignToVariable is already in flight in this context — they would race the shared variables. Run them sequentially.",
-		agentRequestOnlineDisabled: "Rejecting AI request: Online features are disabled in settings.",
 		assignToVariableEmpty: "assignToVariable cannot be empty.",
 		assignToVariableReserved: "assignToVariable \"{name}\" is reserved (it would hijack a built-in formatter token).",
 		assignToVariableQuotedSuffix: "assignToVariable \"{name}\" cannot end with \"-quoted\" (collides with the quoted output variable).",

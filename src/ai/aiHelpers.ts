@@ -1,7 +1,7 @@
 import { log } from "src/logger/logManager";
 import { settingsStore } from "src/settingsStore";
+import { findProviderByKey, type AIProvider, type Model, type ModelRef } from "./Provider";
 import { t } from "src/i18n";
-import type { AIProvider, Model, ModelRef } from "./Provider";
 
 /** A model together with the provider that will serve it. */
 export interface ResolvedModel {
@@ -51,7 +51,15 @@ function qualifiedNamesFor(modelName: string): string[] {
 	const all = providers();
 	return all
 		.filter((p) => p.models.some((m) => m.name === modelName))
-		.map((p) => `${p.id ?? p.name}/${modelName}`);
+		.map((p) => {
+			const qualified = `${p.id ?? p.name}/${modelName}`;
+			const shadowed = all.some((other) =>
+				other.models.some((m) => m.name === qualified),
+			);
+			return shadowed
+				? `{ name: "${modelName}", provider: "${p.id ?? p.name}" } (the string "${qualified}" is itself a model id on another provider)`
+				: qualified;
+		});
 }
 
 // One warning per subject per session — a script calling ai.prompt in a loop,
@@ -71,22 +79,17 @@ export function resetModelResolutionWarnings(): void {
 }
 
 /**
- * Resolve a model reference to the model AND the provider that serves it.
+ * Resolves a model reference to the model and the provider that serves it.
  *
- * Object refs (pinned commands, script object form) resolve by stable provider
- * id. A dangling ref — its provider deleted, or the model removed from it —
- * falls back to legacy bare-name first-match, LOUDLY when that lands on a
- * different provider: rerouting to another endpoint and API key must never be
- * silent.
+ * Object refs resolve by stable provider id. A dangling ref falls back to
+ * bare-name first-match, warning when that reroutes to a different provider and
+ * API key.
  *
- * Strings resolve bare-name-first: existing configs and scripts, including
- * models whose literal names contain slashes (OpenRouter's "openai/gpt-4o"),
- * keep resolving byte-identically to the pre-#1495 rule. Only when no model
- * matches the whole string is it read as qualified `provider/model`, split at
- * the FIRST slash; the prefix matches a provider id or display name
- * (case-insensitively). Provider ids never contain "/", so the split is
- * unambiguous. Scripts that need to override a literal slash-named model use
- * the object form `{ provider, name }`.
+ * Strings resolve bare-name first, so models whose literal names contain slashes
+ * (OpenRouter's "openai/gpt-4o") keep working. Only when nothing matches the
+ * whole string is it read as `provider/model`, split at the first slash;
+ * provider ids never contain "/". The object form `{ provider, name }` overrides
+ * a literal slash-named model.
  */
 export function resolveModel(
 	input: ModelInput,
@@ -135,14 +138,6 @@ export function resolveModel(
 	if (bare) {
 		const candidates = qualifiedNamesFor(input);
 		if (candidates.length > 1 && !silent) {
-			// Prefer a qualified form that is itself shadowed by a literal model
-			// id elsewhere — the object form is the escape hatch that actually
-			// reaches that provider (see the test "suggests the object form...").
-			const shadowedQualified = candidates.find((q) =>
-				all.some((p) => p.models.some((m) => m.name === q)),
-			);
-			const exampleProvider = shadowedQualified?.split("/")[0] ??
-				bare.provider.id ?? bare.provider.name;
 			warnOnce(
 				`ambiguous:${input}→${bare.provider.id ?? bare.provider.name}`,
 				t("errors.modelServedByMultipleProviders", {
@@ -150,7 +145,6 @@ export function resolveModel(
 					count: candidates.length,
 					provider: bare.provider.name,
 					candidates: candidates.join(", "),
-					example: `{ name: "${input}", provider: "${exampleProvider}" }`,
 				}),
 			);
 		}
@@ -172,12 +166,7 @@ export function resolveModelScoped(
 	providerKey: string,
 	modelName: string,
 ): ResolvedModel | undefined {
-	const all = providers();
-	const key = providerKey.trim().toLowerCase();
-
-	const provider =
-		all.find((p) => p.id?.toLowerCase() === key) ??
-		all.find((p) => p.name.trim().toLowerCase() === key);
+	const provider = findProviderByKey(providers(), providerKey);
 	const model = provider?.models.find((m) => m.name === modelName);
 	if (provider && model) return { provider, model };
 
@@ -201,7 +190,7 @@ export function resolveModelInputOrThrow(
 	const name = typeof input === "string" ? input : input?.name;
 	if (!name) {
 		throw new Error(
-			t("errors.invalidModelParameter")
+			t("errors.invalidModelParameter"),
 		);
 	}
 
@@ -228,10 +217,11 @@ export function resolveModelInputOrThrow(
 		throw new Error(
 			t("errors.modelNotFoundInProviders", {
 				model: typeof input === "string" ? input : `${input.provider ?? ""}/${name}`,
-				hint,
+				hint: hint,
 			}),
 		);
 	}
 
 	return resolved;
 }
+

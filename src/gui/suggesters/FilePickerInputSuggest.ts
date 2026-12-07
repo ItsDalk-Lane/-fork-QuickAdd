@@ -1,8 +1,10 @@
 import { setIcon, type App, type SearchMatches } from "obsidian";
 import { rankMatches } from "./rankMatches";
 import { TextInputSuggest } from "./suggest";
+import { markAliasSuggestion } from "./aliasFlair";
 import { dispatchCompletion, renderHighlightRanges } from "./utils";
-import { fileBasenameFromPath } from "../../utils/fileSyntax";
+import { basenameWithoutMdOrCanvas } from "../../utils/pathUtils";
+import { t } from "../../i18n";
 
 export interface FilePickerOption {
 	value: string;
@@ -76,7 +78,7 @@ export class FilePickerInputSuggest extends TextInputSuggest<FilePickerOption> {
 
 		return [
 			this.newNoteExists
-				? { value: trimmed, label: `Create new note: ${trimmed}`, path: "", isCustom: true }
+				? { value: trimmed, label: t("templateDiscovery.createNewNote", { title: trimmed }), path: "", isCustom: true }
 				: { value: trimmed, label: `Use “${trimmed}”`, path: "Custom value", isCustom: true },
 			...matches,
 		].slice(0, MAX_RESULTS);
@@ -89,7 +91,7 @@ export class FilePickerInputSuggest extends TextInputSuggest<FilePickerOption> {
 			names = [
 				option.label,
 				option.path,
-				...(option.isCustom ? [] : [fileBasenameFromPath(option.path)]),
+				...(option.isCustom ? [] : [basenameWithoutMdOrCanvas(option.path)]),
 				...(option.aliases ?? []),
 			].map((name) => name.toLocaleLowerCase());
 			this.namesByOption.set(option, names);
@@ -106,7 +108,7 @@ export class FilePickerInputSuggest extends TextInputSuggest<FilePickerOption> {
 		if (option.isCustom && this.newNoteExists) {
 			// As the run's Capture to picker shows it. A name picked earlier and
 			// removed again comes back as a stored option labelled with the name.
-			primary.setText(`Create new note: ${option.value}`);
+			primary.setText(t("templateDiscovery.createNewNote", { title: option.value }));
 			el.addClass("mod-complex");
 			text.addClass("suggestion-content");
 			setIcon(el.createDiv({ cls: "suggestion-aux" }).createSpan({ cls: "suggestion-flair" }), "file-plus");
@@ -124,11 +126,7 @@ export class FilePickerInputSuggest extends TextInputSuggest<FilePickerOption> {
 			// As in the quick switcher: the alias that matched, the note beneath.
 			renderHighlightRanges(primary, alias, matches);
 			path.setText(option.label);
-			el.addClass("mod-complex");
-			text.addClass("suggestion-content");
-			const flair = el.createDiv({ cls: "suggestion-aux" }).createSpan({ cls: "suggestion-flair" });
-			flair.setAttribute("aria-label", "Alias");
-			setIcon(flair, "forward");
+			markAliasSuggestion(el, text);
 			return;
 		}
 		renderHighlightRanges(primary, option.label, matches);

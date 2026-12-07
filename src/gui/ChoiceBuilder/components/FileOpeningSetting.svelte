@@ -2,16 +2,13 @@
 import SettingItem from "../../components/SettingItem.svelte";
 import Dropdown from "../../components/Dropdown.svelte";
 import Toggle from "../../components/Toggle.svelte";
+import { normalizeFileOpening } from "../../../utils/fileOpeningDefaults";
+import { openLocationOptions, splitDirectionOptions } from "../fileOpeningOptions";
+import type { FileOpeningSettings, FileViewMode2, OpenLocation } from "../../../types/fileOpening";
 import { t } from "../../../i18n";
-import {
-	normalizeFileOpening,
-	type FileOpeningSettings,
-} from "../../../utils/fileOpeningDefaults";
-import type { FileViewMode2, OpenLocation } from "../../../types/fileOpening";
 
 /**
- * Replaces ChoiceBuilder.addFileOpeningSetting. Conditional rows (split
- * direction, focus toggle) are reactive `{#if}` blocks instead of `reload()`.
+ * Conditional rows (split direction, focus toggle) are reactive `{#if}` blocks.
  */
 let {
 	fileOpening = $bindable(),
@@ -21,31 +18,10 @@ let {
 	contextLabel: "captured" | "created";
 } = $props();
 
-// This section only mounts when Open is enabled. An imported/legacy choice can
-// reach here with a missing/partial fileOpening (toggling Open true after mount),
-// so normalize at init — before the template dereferences .location/.mode — the
-// same point the imperative addFileOpeningSetting normalized. (#1130 review)
+// This section only mounts when Open is enabled. An imported or legacy choice
+// can reach here with a missing or partial fileOpening, so normalize at init,
+// before the template dereferences .location/.mode.
 fileOpening = normalizeFileOpening(fileOpening);
-
-const contextText = $derived(
-	contextLabel === "captured"
-		? t("choiceBuilder.fileOpening.contextCaptured")
-		: t("choiceBuilder.fileOpening.contextCreated"),
-);
-
-const locationOptions = [
-	{ value: "reuse", label: t("openFile.whereToOpen.reuse") },
-	{ value: "tab", label: t("openFile.whereToOpen.tab") },
-	{ value: "split", label: t("openFile.whereToOpen.split") },
-	{ value: "window", label: t("openFile.whereToOpen.window") },
-	{ value: "left-sidebar", label: t("openFile.whereToOpen.leftSidebar") },
-	{ value: "right-sidebar", label: t("openFile.whereToOpen.rightSidebar") },
-];
-
-const directionOptions = [
-	{ value: "vertical", label: t("openFile.splitDirection.right") },
-	{ value: "horizontal", label: t("openFile.splitDirection.down") },
-];
 
 const modeOptions = [
 	{ value: "source", label: t("choiceBuilder.fileOpening.viewModeSource") },
@@ -57,6 +33,12 @@ const modeOptions = [
 const modeValue = $derived(
 	typeof fileOpening.mode === "string" ? (fileOpening.mode as string) : "default",
 );
+
+const contextText = $derived(
+	contextLabel === "captured"
+		? t("choiceBuilder.fileOpening.contextCaptured")
+		: t("choiceBuilder.fileOpening.contextCreated"),
+);
 </script>
 
 <SettingItem
@@ -66,7 +48,7 @@ const modeValue = $derived(
 	{#snippet control()}
 		<Dropdown
 			value={fileOpening.location}
-			options={locationOptions}
+			options={openLocationOptions}
 			onchange={(value) => (fileOpening.location = value as OpenLocation)}
 		/>
 	{/snippet}
@@ -80,7 +62,7 @@ const modeValue = $derived(
 		{#snippet control()}
 			<Dropdown
 				value={fileOpening.direction}
-				options={directionOptions}
+				options={splitDirectionOptions}
 				onchange={(value) =>
 					(fileOpening.direction = value as FileOpeningSettings["direction"])}
 			/>

@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { App } from "obsidian";
-import type QuickAdd from "../../../main";
+import type { ChoiceBuilderPlugin } from "../../../types/pluginContext";
 import type { PropertyCapture } from "../../../types/choices/ICaptureChoice";
 import { FormatSyntaxSuggester } from "../../suggesters/formatSyntaxSuggester";
 import IconButton from "../../components/IconButton.svelte";
@@ -17,7 +17,7 @@ import { t } from "../../../i18n";
 let { config, app, plugin, index, single, fallbackFormat = "", onremove }: {
 	config: PropertyCapture;
 	app: App;
-	plugin: QuickAdd;
+	plugin: ChoiceBuilderPlugin;
 	/** 0-based row position in the multi-property list; omit for a single row. */
 	index?: number;
 	/** Legacy single-row mode: the property label stays exactly "Property". */

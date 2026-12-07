@@ -1,8 +1,12 @@
 import { isReservedVariableKey } from "../../utils/reservedVariableKeys";
 import { t } from "../../i18n";
 
+// `value` (the programmatic {{VALUE}} slot) and `title` (file-name title) are
+// formatter-reserved; assigning them would silently hijack those tokens.
+const FORMATTER_RESERVED_NAMES = new Set(["value", "title", "text", "meta"]);
+
 /**
- * Guard for the `assignToVariable` option shared by ai.agent and ai.prompt/chunkedPrompt (#714).
+ * Guard for the `assignToVariable` option shared by ai.agent and ai.prompt/chunkedPrompt.
  * Rejects names that the formatter treats specially (so they cannot be hijacked),
  * that are reserved for QuickAdd internal plumbing, or that are unreachable by the
  * {{VALUE:name}} grammar.
@@ -10,13 +14,11 @@ import { t } from "../../i18n";
 export function assertAssignableVariableName(name: string): void {
 	const trimmed = name.trim();
 	if (!trimmed) throw new Error(t("errors.assignToVariableEmpty"));
-	// `value` (the programmatic {{VALUE}} slot) and `title` (file-name title) are
-	// formatter-reserved; assigning them would silently hijack those tokens.
 	// Matched case-INSENSITIVELY because the formatter resolves {{VALUE:name}}
 	// that way (resolveExistingVariableKey -> findCaseInsensitiveMatch), so a
 	// `Value`/`TITLE` variant would otherwise slip the guard and still hijack the
 	// built-in token - consistent with isReservedVariableKey below.
-	if (new Set(["value", "title", "text", "meta"]).has(trimmed.toLowerCase())) {
+	if (FORMATTER_RESERVED_NAMES.has(trimmed.toLowerCase())) {
 		throw new Error(
 			t("errors.assignToVariableReserved", { name: trimmed }),
 		);

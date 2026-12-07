@@ -1,12 +1,14 @@
+import { t } from "../i18n";
+
 /** Wire shapes and reply validation shared by the server and remote provider. */
-export interface SuggesterItem {
+interface SuggesterItem {
 	/** Text shown to the user. */
 	title: string;
 	/** The value handed back to the script when this item is chosen. */
 	value: string;
 }
 
-export interface CheckboxItem {
+interface CheckboxItem {
 	title: string;
 	value: string;
 	checked: boolean;
@@ -27,6 +29,8 @@ export interface FormField {
 		| "field-suggest";
 	placeholder?: string;
 	defaultValue?: string;
+	/** A multi-select `suggester`'s starting picks, as entries of `options` or custom text. */
+	defaultValues?: string[];
 	description?: string;
 	options?: string[];
 	displayOptions?: string[];
@@ -86,7 +90,7 @@ export type PromptSpec =
 	| { type: "confirm"; header: string; text?: string }
 	| { type: "checkbox"; header?: string; items: CheckboxItem[] }
 	| { type: "info"; header: string; text: string[] }
-	| { type: "form"; fields: FormField[] };
+	| { type: "form"; title?: string; description?: string; fields: FormField[] };
 
 /** Body of a `POST /reply`. Every field is untrusted JSON, hence the `unknown`s. */
 export interface ReplyBody {
@@ -117,7 +121,7 @@ export function describeReplyProblem(
 	if (promptType === "confirm") {
 		const value = body.value;
 		if (confirmReply(value) === undefined) {
-			return `A confirm prompt needs a boolean reply, or {"cancelled": true} if the user dismissed it. Got ${describeValue(value)}.`;
+			return t("errors.interactiveConfirmBooleanReply", { reply: describeValue(value) });
 		}
 	}
 	return null;

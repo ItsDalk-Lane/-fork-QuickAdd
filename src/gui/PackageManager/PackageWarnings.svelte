@@ -49,7 +49,7 @@
 			<ul>
 				{#each preview.orphanAssets as path (path)}
 					<li>
-						<code>{path}</code>: bundled but not used by any choice
+						<code>{path}</code>{t("packageManager.orphanAssetSuffix")}
 					</li>
 				{/each}
 			</ul>

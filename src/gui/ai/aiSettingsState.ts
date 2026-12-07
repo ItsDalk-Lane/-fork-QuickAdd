@@ -1,6 +1,7 @@
 import type { AIProvider } from "src/ai/Provider";
 import type { QuickAddSettings } from "src/settings";
 import { settingsStore } from "src/settingsStore";
+import { t } from "../../i18n";
 
 type AISettings = QuickAddSettings["ai"];
 
@@ -19,7 +20,7 @@ export function storedProviders(
 
 /**
  * Write helpers for the AI settings pages. Settings pages save as you edit,
- * so every change goes straight through the store (main.ts persists it).
+ * so every change goes straight through the store, which persists it.
  * Providers are addressed by their stable id, never by object identity: a
  * background sync or another edit may have replaced the object since a page
  * rendered it.
@@ -75,7 +76,7 @@ export function withoutSyncStatus(provider: AIProvider): AIProvider {
 export function providerEntryNames(
 	providers: ReadonlyArray<Pick<AIProvider, "id" | "name">>,
 ): string[] {
-	const base = providers.map((p) => p.name.trim() || "Untitled provider");
+	const base = providers.map((p) => p.name.trim() || t("aiProviderPage.untitledProvider"));
 	const counts = new Map<string, number>();
 	for (const name of base) counts.set(name, (counts.get(name) ?? 0) + 1);
 

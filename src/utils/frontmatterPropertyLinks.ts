@@ -8,11 +8,17 @@ import {
 import { getOwnerDocument } from "./activeWindow";
 import { t } from "../i18n";
 
-const FRONTMATTER_HANDLING_LABELS: Record<FrontmatterHandling, string> = {
-	alwaysAppend: "Create or convert",
-	createProperty: "Create if missing",
-	error: "Require list",
-};
+/** Handling names for the error text, resolved at use time so they follow the locale. */
+function frontmatterHandlingLabel(handling: FrontmatterHandling): string {
+	switch (handling) {
+		case "alwaysAppend":
+			return t("choiceBuilder.appendLink.handlingAlwaysAppend");
+		case "createProperty":
+			return t("choiceBuilder.appendLink.handlingCreateProperty");
+		case "error":
+			return t("choiceBuilder.appendLink.handlingError");
+	}
+}
 
 const TYPED_PROPERTY_INPUT_SELECTOR = [
 	'input[type="number"]',
@@ -135,8 +141,8 @@ export function appendConfiguredFrontmatterPropertyLinkValue(
 		throw new Error(
 			t("errors.appendLinkPropertyNotList", {
 				key,
-				mode: FRONTMATTER_HANDLING_LABELS[frontmatterHandling],
-				alwaysAppend: FRONTMATTER_HANDLING_LABELS.alwaysAppend,
+				mode: frontmatterHandlingLabel(frontmatterHandling),
+				alwaysAppend: frontmatterHandlingLabel("alwaysAppend"),
 			}),
 		);
 	}
@@ -150,7 +156,7 @@ function resolveFrontmatterPropertyKey(
 ): string {
 	propertyKey = propertyKey.trim();
 	if (!propertyKey) {
-		throw new Error("Cannot append link to an empty frontmatter property key.");
+		throw new Error(t("errors.appendLinkEmptyPropertyKey"));
 	}
 	const normalizedPropertyKey = normalizePropertyKey(propertyKey);
 	const matchingKeys = Object.keys(frontmatter).filter(

@@ -15,7 +15,7 @@
         onMoveDown,
     }: {
         command: IWaitCommand;
-        startDrag: () => void;
+        startDrag: (event: PointerEvent) => void;
         dragDisabled: boolean;
         onDeleteCommand: (commandId: string) => void;
         onUpdateCommand: (command: IWaitCommand) => void;
@@ -23,9 +23,9 @@
         onMoveDown?: () => void;
     } = $props();
 
-    // Local mirror of command.time so the input is component-owned. We can't mutate
-    // the host-owned command object through the props bag, so persistence is explicit
-    // via onUpdateCommand (mirrors the old bind:value={command.time} on every change).
+    // Local mirror of command.time so the input is component-owned. The
+    // host-owned command cannot be mutated through the props bag, so
+    // persistence is explicit via onUpdateCommand.
     let inputEl = $state<HTMLInputElement>();
     // Intentionally seed once from the prop; the input is component-owned thereafter.
     let time = $state(untrack(() => command.time));
@@ -53,12 +53,12 @@
     <div class="quickAddCommandControls">
         <IconButton
             iconId="trash-2"
-            label={`Delete ${command.name}`}
+            label={t("rowActions.delete", { name: command.name })}
             extraClass="clickable"
             onclick={() => onDeleteCommand(command.id)}
         />
         <DragHandle
-            label={`Reorder ${command.name}`}
+            label={t("rowActions.reorder", { name: command.name })}
             {dragDisabled}
             onDragStart={startDrag}
             {onMoveUp}

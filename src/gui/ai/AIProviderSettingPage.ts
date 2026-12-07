@@ -23,6 +23,26 @@ import {
 import { configureProviderSecret } from "./providerSettings";
 import { countModels, describeSyncStatus } from "./syncStatus";
 
+/**
+ * Asks before deleting a provider, from its row in the providers list or from
+ * its own page, and deletes it when confirmed. Resolves whether it was deleted.
+ */
+export async function deleteProviderAfterConfirm(
+	app: App,
+	id: string,
+	name: string,
+): Promise<boolean> {
+	const confirmed = await confirmAction(app, {
+		title: t("aiProviderPage.deleteProviderConfirm", {
+			name: name.trim() || t("aiProviderPage.thisProvider"),
+		}),
+		message: t("aiProviderPage.deleteProviderWarn"),
+		action: t("common.delete"),
+	});
+	if (confirmed) removeProvider(id);
+	return confirmed;
+}
+
 function describeModelSource(provider: Pick<AIProvider, "modelSource">): string {
 	switch (provider.modelSource ?? "providerApi") {
 		case "modelsDev":
@@ -550,17 +570,12 @@ export class AIProviderSettingPage extends SettingPage {
 						.setCta()
 						.onClick(async () => {
 							const provider = this.provider;
-							if (!provider) return;
-							const confirmed = await confirmAction(this.app, {
-								title: t("aiProviderPage.deleteProviderConfirm", {
-									name: provider.name.trim() || t("aiProviderPage.thisProvider"),
-								}),
-								message: t("aiProviderPage.deleteProviderWarn"),
-								action: t("common.delete"),
-							});
-							if (!confirmed) return;
-							removeProvider(this.providerId);
-							this.close();
+							if (
+								provider &&
+								(await deleteProviderAfterConfirm(this.app, this.providerId, provider.name))
+							) {
+								this.close();
+							}
 						});
 				});
 		});

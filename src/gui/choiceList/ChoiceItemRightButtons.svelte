@@ -1,10 +1,10 @@
 <script lang="ts">
     import IconButton from "../components/IconButton.svelte";
     import DragHandle from "../components/DragHandle.svelte";
+    import { t } from "../../i18n";
 
     let {
         dragDisabled,
-        showConfigureButton = true,
         showDuplicateButton = true,
         commandEnabled = false,
         choiceName = "",
@@ -18,7 +18,6 @@
         onOpenMenu,
     }: {
         dragDisabled: boolean;
-        showConfigureButton?: boolean;
         showDuplicateButton?: boolean;
         commandEnabled?: boolean;
         choiceName?: string;
@@ -26,27 +25,29 @@
         onConfigureChoice: () => void;
         onToggleCommand: () => void;
         onDuplicateChoice: () => void;
-        onDragHandleDown: (e?: Event) => void;
+        onDragHandleDown: (event: PointerEvent) => void;
         onMoveUp?: () => void;
         onMoveDown?: () => void;
         onOpenMenu?: (anchor: HTMLElement) => void;
     } = $props();
+
+    // Screen-reader labels. A nameless row drops the name rather than show a dangling separator.
+    const actionLabel = (withName: string, withoutName: string) =>
+        choiceName ? t(withName, { name: choiceName }) : t(withoutName);
 </script>
 
 <div class="rightButtonsContainer">
-    {#if showConfigureButton}
-        <IconButton
-            iconId="settings"
-            label={`Configure${choiceName ? " " + choiceName : ""}`}
-            extraClass="qa-row-secondary-action"
-            onclick={onConfigureChoice}
-        />
-    {/if}
+    <IconButton
+        iconId="settings"
+        label={actionLabel("rowActions.configure", "rowActions.configureUntitled")}
+        extraClass="qa-row-secondary-action"
+        onclick={onConfigureChoice}
+    />
 
     {#if showDuplicateButton}
         <IconButton
             iconId="copy"
-            label={`Duplicate${choiceName ? " " + choiceName : ""}`}
+            label={actionLabel("rowActions.duplicate", "rowActions.duplicateUntitled")}
             extraClass="qa-row-secondary-action"
             onclick={onDuplicateChoice}
         />
@@ -54,7 +55,7 @@
 
     <IconButton
         iconId="trash-2"
-        label={`Delete${choiceName ? " " + choiceName : ""}`}
+        label={actionLabel("rowActions.delete", "rowActions.deleteUntitled")}
         extraClass="qa-row-secondary-action"
         onclick={onDeleteChoice}
     />
@@ -63,7 +64,7 @@
         <IconButton
             iconId="more-vertical"
             ariaHasPopup="menu"
-            label={`More options${choiceName ? " for " + choiceName : ""}`}
+            label={actionLabel("rowActions.moreOptions", "rowActions.moreOptionsUntitled")}
             onclick={(e) => onOpenMenu?.(e.currentTarget as HTMLElement)}
         />
     {/if}
@@ -76,13 +77,13 @@
     <IconButton
         iconId="zap"
         ariaPressed={commandEnabled}
-        label={`Command palette${choiceName ? ": " + choiceName : ""}`}
+        label={actionLabel("rowActions.commandPalette", "rowActions.commandPaletteUntitled")}
         extraClass="qa-row-secondary-action"
         onclick={onToggleCommand}
     />
 
     <DragHandle
-        label={`Reorder${choiceName ? " " + choiceName : ""}`}
+        label={actionLabel("rowActions.reorder", "rowActions.reorderUntitled")}
         {dragDisabled}
         onDragStart={onDragHandleDown}
         {onMoveUp}

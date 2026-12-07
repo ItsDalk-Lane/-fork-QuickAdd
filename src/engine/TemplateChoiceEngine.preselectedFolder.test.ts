@@ -45,6 +45,7 @@ vi.mock("../main", () => ({
 
 import { TFolder, type App } from "obsidian";
 import { TemplateChoiceEngine } from "./TemplateChoiceEngine";
+import { testFormatterRuntime } from "../../tests/helpers/formatterRuntime";
 import { QA_INTERNAL_TEMPLATE_FOLDER_PATH } from "../constants";
 import { templateFolderPathKeyFor } from "../preflight/templateFolderPathKey";
 import type { IChoiceExecutor } from "../IChoiceExecutor";
@@ -125,7 +126,7 @@ function createEngine(
 		variables,
 	};
 
-	return new TemplateChoiceEngine(app, plugin, choice, choiceExecutor);
+	return new TemplateChoiceEngine(app, plugin, testFormatterRuntime(app, plugin), choice, choiceExecutor);
 }
 
 describe("TemplateChoiceEngine preselected folder", () => {

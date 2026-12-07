@@ -3,6 +3,7 @@ import { resolveModel } from "src/ai/aiHelpers";
 import type { ModelRef } from "src/ai/Provider";
 import { activeModelRef, sortModelsForDisplay } from "src/ai/Provider";
 import { settingsStore } from "src/settingsStore";
+import { t } from "src/i18n";
 
 /**
  * What a model dropdown reads and writes: the legacy name string (or the
@@ -22,8 +23,8 @@ const MISSING_VALUE = "__qa-missing-model__";
 
 /**
  * Populate a model dropdown, grouped per provider so two providers serving the
- * same model name (#1495) are distinguishable, and keep BOTH persisted fields
- * (legacy name + provider-scoped ref) in sync on selection.
+ * same model name are distinguishable, and keep both persisted fields (legacy
+ * name + provider-scoped ref) in sync on selection.
  *
  * - "Ask me" stays the first, top-level option.
  * - A stored model that no longer exists is shown as a disabled "(missing)"
@@ -46,7 +47,8 @@ export function populateModelDropdown(
 		modelRef: activeModelRef(current.model, current.modelRef),
 	};
 
-	dropdown.addOption(ASK_ME, ASK_ME);
+	// The sentinel is the stored value; only the shown label follows the locale.
+	dropdown.addOption(ASK_ME, t("aiProviderPage.askMe"));
 
 	// Option values must be unique even when names repeat across providers and
 	// providers lack ids (hand-edited data.json), so key by entry index.
@@ -71,7 +73,9 @@ export function populateModelDropdown(
 
 			group.createEl("option", {
 				value,
-				text: model.deprecated ? `${model.name} (retired)` : model.name,
+				text: model.deprecated
+					? t("aiProviderPage.retiredOption", { name: model.name })
+					: model.name,
 			});
 		}
 	}
@@ -86,7 +90,10 @@ export function populateModelDropdown(
 		const label = current.modelRef
 			? `${current.modelRef.providerId}/${current.modelRef.name}`
 			: current.model;
-		dropdown.addOption(MISSING_VALUE, `(missing) ${label}`);
+		dropdown.addOption(
+			MISSING_VALUE,
+			t("aiProviderPage.missingModelOption", { label }),
+		);
 		const missingOption = Array.from(selectEl.options).find(
 			(option) => option.value === MISSING_VALUE,
 		);

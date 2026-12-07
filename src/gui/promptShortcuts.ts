@@ -1,8 +1,10 @@
 /**
  * The ctrl/cmd+shift chord family shared by the input prompts. Checking shift
- * is what keeps every member clear of the wide prompt's ctrl/cmd+Enter submit
- * (issue #1259), and `isComposing` keeps IME composition out of all of them.
+ * keeps every member clear of the wide prompt's ctrl/cmd+Enter submit, and
+ * `isComposing` keeps IME composition out of all of them.
  */
+import { t } from "../i18n";
+
 function isModShiftShortcut(evt: KeyboardEvent, key: string): boolean {
 	return (
 		!evt.isComposing &&
@@ -36,10 +38,10 @@ export function isPeekPromptShortcut(evt: KeyboardEvent): boolean {
 /** Peeking leaves the editor to the user. Escape must stay with Vim. */
 export function peekShortcutTooltip(showShortcut: boolean): string {
 	return showShortcut
-		? `Look at the note without losing this draft. ${PEEK_SHORTCUT_DISPLAY}`
-		: "Look at the note without losing this draft.";
+		? t("promptPeek.peekTooltip", { shortcut: PEEK_SHORTCUT_DISPLAY })
+		: t("promptPeek.peekTooltipNoShortcut");
 }
 
 export function peekReturnHint(): string {
-	return `${PEEK_SHORTCUT_DISPLAY} returns to the prompt`;
+	return t("promptPeek.returnHint", { shortcut: PEEK_SHORTCUT_DISPLAY });
 }

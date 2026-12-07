@@ -1,40 +1,19 @@
 import type { App } from "obsidian";
-import { Modal } from "obsidian";
-import { t } from "../../i18n";
-import type QuickAdd from "../../main";
 import type IChoice from "../../types/choices/IChoice";
 import ExportPackageModalComponent from "./ExportPackageModal.svelte";
-import { mountComponent, type MountHandle } from "../svelte/mountComponent";
+import { SvelteModal } from "../svelte/SvelteModal";
+import { t } from "../../i18n";
 
-export class ExportPackageModal extends Modal {
-	private handle: MountHandle | null = null;
-
-	constructor(
-		app: App,
-		private plugin: QuickAdd,
-		private choices: IChoice[],
-	) {
-		super(app);
-	}
-
-	onOpen(): void {
-		this.modalEl.addClass("quickAddModal", "qa-package-modal", "packageExportModal");
-		this.setTitle(t("packageManager.exportTitle"));
-		this.handle = mountComponent(
-			this.contentEl,
-			ExportPackageModalComponent,
-			{
-				app: this.app,
-				plugin: this.plugin,
-				allChoices: this.choices,
-				close: () => this.close(),
-			},
-			{ what: t("svelteCards.whatPackageExporter") },
-		);
-	}
-
-	onClose(): void {
-		this.handle?.destroy();
-		this.handle = null;
-	}
+export function openExportPackageModal(
+	app: App,
+	pluginVersion: string,
+	choices: IChoice[],
+): void {
+	new SvelteModal(app, {
+		title: t("packageManager.exportTitle"),
+		cls: ["quickAddModal", "qa-package-modal", "packageExportModal"],
+		component: ExportPackageModalComponent,
+		props: (close) => ({ app, pluginVersion, allChoices: choices, close }),
+		what: t("svelteCards.whatPackageExporter"),
+	}).open();
 }

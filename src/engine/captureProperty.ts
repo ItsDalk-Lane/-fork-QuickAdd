@@ -21,27 +21,6 @@ export function formatContainsPropertyToken(format: string): boolean {
 	return PROPERTY_REGEX.test(format);
 }
 
-/**
- * String form of a property's current value for `{{PROPERTY}}` expansion.
- * Lists become one item per line (so captureListItems round-trips). Items that
- * already contain a line break abort — inventing extra items would be wrong.
- */
-export function stringifyPropertyTokenValue(value: unknown): string {
-	if (value === undefined || value === null) return "";
-	if (Array.isArray(value)) {
-		if (!value.every((item): item is string => typeof item === "string")) {
-			throw new Error(t("errors.propertyTokenListOnly"));
-		}
-		if (value.some((item) => /[\r\n]/.test(item))) {
-			throw new Error(t("errors.propertyTokenLineBreak"));
-		}
-		return value.join("\n");
-	}
-	if (typeof value === "string" || typeof value === "boolean") return String(value);
-	if (typeof value === "number" && Number.isFinite(value)) return String(value);
-	throw new Error(t("errors.propertyTokenTypes"));
-}
-
 /** Variable keys seeded for property Captures. Reserved while that Capture runs. */
 const PROPERTY_CAPTURE_SEED_KEYS = [
 	"propertyKey",
@@ -79,7 +58,7 @@ export function restorePropertyCaptureSeeds(
 
 /**
  * Seeds format/script variables with a frozen snapshot of the destination
- * property before `formatPropertyValue` runs (#1748 Slice 1).
+ * property before `formatPropertyValue` runs.
  *
  * Throws when a seed key already holds a concrete value (for example from
  * `{{VALUE:list}}`), so the snapshot cannot silently replace a user answer.
@@ -97,20 +76,11 @@ export function seedPropertyCaptureVariables(
 	}
 	let propertyValue: CapturePropertyValue | undefined;
 	if (existing !== undefined && existing !== null) {
-		propertyValue = propertyValueFromExisting(existing, key);
+		propertyValue = propertyValueOf(existing, key);
 	}
 	variables.set("propertyKey", key);
 	variables.set("propertyValue", propertyValue);
 	variables.set("list", Array.isArray(propertyValue) ? [...propertyValue] : []);
-}
-
-function propertyValueFromExisting(value: unknown, key: string): CapturePropertyValue {
-	if (typeof value === "string" || typeof value === "boolean") return value;
-	if (typeof value === "number" && Number.isFinite(value)) return value;
-	if (Array.isArray(value) && value.every((item): item is string => typeof item === "string")) {
-		return [...value];
-	}
-	throw new Error(t("errors.propertyValueTypeUnsupported", { name: key }));
 }
 
 export function resolveCapturePropertyKey(frontmatter: Record<string, unknown>, requested: string): string {
@@ -136,7 +106,7 @@ export function isEmptyCaptureListValue(value: unknown): boolean {
 	return Array.isArray(value) && value.length === 0;
 }
 
-function propertyValue(value: unknown, key: string): CapturePropertyValue {
+function propertyValueOf(value: unknown, key: string): CapturePropertyValue {
 	if (typeof value === "string" || typeof value === "boolean") return value;
 	if (typeof value === "number" && Number.isFinite(value)) return value;
 	if (Array.isArray(value) && value.every((item): item is string => typeof item === "string")) return [...value];
@@ -209,19 +179,16 @@ function dedupeAndSort(items: readonly string[], sort: PropertyListSort): string
 	return unique.sort((a, b) => direction * naturalOrder.compare(a, b));
 }
 
-export function planPropertyUpdate(args: {
+/**
+ * Validates value-independent target constraints (property existence, existing
+ * value shape, and list/scalar compatibility) before writing or creating a note.
+ */
+export function validatePropertyTarget(args: {
 	frontmatter: Record<string, unknown>;
 	key: string;
-	value: unknown;
-	config: Pick<PropertyCapture, "action" | "createIfMissing" | "sort">;
+	config: Pick<PropertyCapture, "action" | "createIfMissing">;
 	registeredType: string | null;
-	/**
-	 * When the Capture format contained `{{PROPERTY}}`, the formatted value is
-	 * already the full composed result. List writes always replace (first
-	 * occurrence in the composed format wins); Add's append path is skipped.
-	 */
-	compose?: boolean;
-}): CapturePropertyValue {
+}): { key: string; current: CapturePropertyValue | null; type: PropertyType | null } {
 	const { frontmatter, config } = args;
 	const key = resolveCapturePropertyKey(frontmatter, args.key);
 	const exists = Object.prototype.hasOwnProperty.call(frontmatter, key);
@@ -231,10 +198,8 @@ export function planPropertyUpdate(args: {
 		);
 	}
 	const existing = exists ? frontmatter[key] : undefined;
-	const captured = propertyValue(args.value, key);
-	const current = existing == null ? null : propertyValue(existing, key);
+	const current = existing == null ? null : propertyValueOf(existing, key);
 	const type = propertyType(args.registeredType, key) ?? (current === null ? null : inferType(current));
-	const lines = typeof captured === "string" ? captureListItems(captured) : null;
 	if (config.action === "addToList") {
 		if (current !== null && !Array.isArray(current)) {
 			throw new Error(
@@ -249,19 +214,39 @@ export function planPropertyUpdate(args: {
 				t("errors.propertyAddToListRequiresList", { name: key, actual: type }),
 			);
 		}
+	} else if (type === "list" && current !== null && !Array.isArray(current)) {
+		throw new Error(t("errors.propertyContainsNonList", { name: key, actual: inferType(current) }));
+	}
+	return { key, current, type };
+}
+
+export function planPropertyUpdate(args: {
+	frontmatter: Record<string, unknown>;
+	key: string;
+	value: unknown;
+	config: Pick<PropertyCapture, "action" | "createIfMissing" | "sort">;
+	registeredType: string | null;
+	/**
+	 * When the Capture format contained `{{PROPERTY}}`, the formatted value is
+	 * already the full composed result. List writes always replace (first
+	 * occurrence in the composed format wins); Add's append path is skipped.
+	 */
+	compose?: boolean;
+}): CapturePropertyValue {
+	const { config } = args;
+	const { key, current, type } = validatePropertyTarget(args);
+	const captured = propertyValueOf(args.value, key);
+	const lines = typeof captured === "string" ? captureListItems(captured) : null;
+	if (config.action === "addToList") {
+		const existingItems = Array.isArray(current) ? current : [];
 		const items = lines ?? captured;
-		if (!Array.isArray(items)) throw new Error(
-			t("errors.propertyAddRequiresTextOrList", { name: key }),
-		);
-		if (items.length === 0) return current ?? [];
+		if (!Array.isArray(items)) throw new Error(t("errors.propertyAddRequiresTextOrList", {
+			name: key,
+		}));
+		if (items.length === 0) return existingItems;
 		// Token present ⇒ the composed list replaces the existing one (first occurrence wins).
 		if (args.compose) return dedupeAndSort(items, config.sort);
-		return dedupeAndSort([...(current ?? []), ...items], config.sort);
-	}
-	if (type === "list" && current !== null && !Array.isArray(current)) {
-		throw new Error(
-			t("errors.propertyContainsNonList", { name: key, actual: inferType(current) }),
-		);
+		return dedupeAndSort([...existingItems, ...items], config.sort);
 	}
 	// Several lines into a typeless key usually mean a list, and line count is not
 	// a type signal, so guessing text here is both likely wrong and expensive: it

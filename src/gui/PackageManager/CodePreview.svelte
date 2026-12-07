@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { AssetPreviewContent } from "../../services/packagePreview";
+	import { t } from "../../i18n";
 
 	let {
 		content,
@@ -25,14 +26,13 @@
 
 <div class="qa-code-preview">
 	{#if content.error}
-		<p class="qa-code-preview-note mod-error">
-			Preview unavailable: {content.error}
-		</p>
-	{:else}
+			<p class="qa-code-preview-note mod-error">
+				{t("packageManager.fileRow.previewUnavailable", { error: content.error })}
+			</p>
+		{:else}
 		{#if content.looksMinified}
 			<p class="qa-code-preview-note mod-warning">
-				Minified: cannot be visually reviewed. Import only if you trust
-				the source.
+				{t("packageManager.fileRow.minifiedWarning")}
 			</p>
 		{/if}
 		<span class="qa-visually-hidden" id={labelId}>{label}</span>
@@ -46,9 +46,9 @@
 			aria-labelledby={labelId}>{content.text}</pre>
 		{#if content.truncated}
 			<p class="qa-code-preview-note mod-warning">
-				Preview truncated. The full {executable
-					? "script will run"
-					: "file will be imported"}.
+				{executable
+					? t("packageManager.fileRow.truncatedScript")
+					: t("packageManager.fileRow.truncatedFile")}
 			</p>
 		{/if}
 	{/if}

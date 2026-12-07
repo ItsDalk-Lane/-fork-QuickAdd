@@ -3,7 +3,7 @@
 	import type { ChoiceConflict } from "../../services/packageImportService";
 	import type { PreviewChoice } from "../../services/packagePreview";
 	import { textPreview } from "../../services/packagePreview";
-	import { effectiveChoiceMode, type ChoiceDecisions } from "./importDecisions";
+	import { effectiveChoiceMode, type ChoiceDecisions } from "../../services/packageImportDecisions";
 	import CodePreview from "./CodePreview.svelte";
 	import MacroDisclosure from "./MacroDisclosure.svelte";
 	import ObsidianIcon from "../components/ObsidianIcon.svelte";
@@ -43,7 +43,7 @@
 			<div class="setting-item mod-empty-state">
 				<div class="setting-item-info">
 					<div class="setting-item-name">
-						No choices found in this package.
+						{t("packageManager.noChoices")}
 					</div>
 				</div>
 			</div>
@@ -65,7 +65,7 @@
 						<span>{conflict.name}</span>
 						{#if reviewedChoiceIds.has(conflict.choiceId) && effectiveMode !== "skip"}
 							<span class="qa-import-reviewed">
-								<ObsidianIcon iconId="check" size={14} /> Reviewed
+								<ObsidianIcon iconId="check" size={14} /> {t("packageManager.fileRow.reviewedBadge")}
 							</span>
 						{/if}
 					</div>

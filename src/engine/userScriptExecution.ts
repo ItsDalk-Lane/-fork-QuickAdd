@@ -1,7 +1,7 @@
 import type { App } from "obsidian";
 import type * as obsidian from "obsidian";
 import type { QuickAddApi } from "../quickAddApi";
-import type QuickAdd from "../main";
+import type { SettingsSaver } from "../types/pluginContext";
 import type { IChoiceExecutor } from "../IChoiceExecutor";
 import type { IUserScript } from "../types/macros/IUserScript";
 import { getUserScriptMemberAccess, getUserScriptPreloadKey, type LoadedUserScript, loadUserScript } from "../utils/userScript";
@@ -15,6 +15,8 @@ import { UserCancelError } from "../errors/UserCancelError";
 import GenericSuggester from "../gui/GenericSuggester/genericSuggester";
 import { routePrompt } from "../interactive/routePrompt";
 import { promptEngineChoice } from "../interactive/engineChoice";
+import { isRecord } from "../utils/isRecord";
+import { t } from "../i18n";
 
 export type ScriptParameters = {
 	app: App;
@@ -26,7 +28,7 @@ export type ScriptParameters = {
 
 type ScriptContext = {
 	app: App;
-	plugin: QuickAdd;
+	plugin: Partial<SettingsSaver>;
 	choiceName: string;
 	params: ScriptParameters;
 	executor: IChoiceExecutor;
@@ -36,10 +38,6 @@ type ScriptContext = {
 
 type ScriptResult = { output: unknown };
 type UserScriptFunction = (params: ScriptParameters, settings: Record<string, unknown>) => unknown;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return value !== null && typeof value === "object";
-}
 
 function isUserScriptFunction(value: unknown): value is UserScriptFunction {
 	return typeof value === "function";
@@ -57,7 +55,7 @@ export async function executeUserScript(
 	if (loaded === undefined) loaded = await loadUserScript(command, app);
 	const userScript = loaded?.script;
 	if (!userScript) {
-		log.logError(`failed to load user script ${command.path}.`);
+		log.logError(t("errors.loadUserScriptFailed", { path: command.path }));
 		return;
 	}
 
@@ -76,7 +74,7 @@ export async function executeUserScript(
 		if (isUserScriptFunction(value)) return invoke(value);
 		if (isRecord(value)) {
 			if (Object.keys(value).length === 0) {
-				throw new Error(`user script in macro for '${choiceName}' is an empty object`);
+				throw new Error(t("errors.userScriptEmptyObject", { name: choiceName }));
 			}
 			if (isUserScriptFunction(value.entry)) return invoke(value.entry);
 			const keys = Object.keys(value);
@@ -98,7 +96,7 @@ export async function executeUserScript(
 				}));
 				// Routed replies may only select own exports, never inherited members.
 				if (!Object.hasOwn(value, selected)) {
-					throw new Error(`This macro's user script does not export a member named "${selected}".`);
+					throw new Error(t("errors.macroMemberMissing", { member: selected }));
 				}
 				return await delegate(value[selected]);
 			} catch (err) {
@@ -116,7 +114,7 @@ export async function executeUserScript(
 			case "object":
 				return;
 			default:
-				log.logError(`user script in macro for '${choiceName}' is invalid`);
+				log.logError(t("errors.invalidUserScript", { name: choiceName }));
 		}
 	}
 

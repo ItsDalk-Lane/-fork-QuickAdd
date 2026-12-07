@@ -7,6 +7,7 @@
 	import type IChoice from "../../types/choices/IChoice";
 	import type {
 		ApplyImportResult,
+		AssetConflict,
 		LoadedQuickAddPackage,
 		PackageAnalysis,
 		ChoiceImportMode,
@@ -41,13 +42,12 @@
 		setChoiceMode,
 		snapshotAssetDecisions,
 		snapshotChoiceDecisions,
-	} from "./importDecisions";
+	} from "../../services/packageImportDecisions";
 	import type {
-		AssetConflict,
 		AssetDecisions,
 		ChoiceDecisions,
 		ExistsProbe,
-	} from "./importDecisions";
+	} from "../../services/packageImportDecisions";
 
 	let {
 		app,
@@ -574,7 +574,7 @@
 		{/if}
 		{#if !hasImported}
 			<button type="button" onclick={close} disabled={isImporting}>
-				Cancel
+				{t("common.cancel")}
 			</button>
 		{/if}
 		<button
@@ -585,11 +585,11 @@
 			aria-describedby={blockedReason ? "qa-import-reason" : undefined}
 		>
 			{#if isImporting}
-				Importing…
+				{t("packageManager.importing")}
 			{:else if hasImported}
-				Close
+				{t("common.close")}
 			{:else}
-				Import package
+				{t("packageManager.importPackageButton")}
 			{/if}
 		</button>
 	</div>

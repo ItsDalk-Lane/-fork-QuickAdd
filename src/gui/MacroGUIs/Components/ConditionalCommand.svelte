@@ -4,6 +4,7 @@
 	import type { IConditionalCommand } from "../../../types/macros/Conditional/IConditionalCommand";
 	import { getConditionSummary } from "../../../utils/conditionalHelpers";
 	import { commandListOf } from "../../../utils/macroUtils";
+	import { t } from "../../../i18n";
 
 	let {
 		command,
@@ -17,7 +18,7 @@
 		onMoveDown,
 	}: {
 		command: IConditionalCommand;
-		startDrag: () => void;
+		startDrag: (event: PointerEvent) => void;
 		dragDisabled: boolean;
 		onDeleteCommand: (commandId: string) => void;
 		onConfigureCondition: (command: IConditionalCommand) => void;
@@ -28,10 +29,8 @@
 	} = $props();
 
 	const summary = $derived(getConditionSummary(command.condition));
-	// `?.length ?? 0` reads a LENGTH off whatever is there: a branch saved as
-	// "not a list" rendered "Then: 10" (its character count) and an
-	// array-turned-object rendered "Then: 0" as if the branch were empty. Count
-	// only what is actually a list of commands (#1593).
+	// Count only an actual list of commands: `?.length` would read a string
+	// branch's character count, or 0 for an array-turned-object.
 	const thenCount = $derived(commandListOf(command.thenCommands).length);
 	const elseCount = $derived(commandListOf(command.elseCommands).length);
 </script>
@@ -40,37 +39,37 @@
 	<div class="quickAddCommandLabel">
 		<div class="conditionalSummary">{summary}</div>
 		<div class="conditionalBranches">
-			<span>Then: {thenCount}</span>
-			<span>Else: {elseCount}</span>
+			<span>{t("macro.thenCount", { count: thenCount })}</span>
+			<span>{t("macro.elseCount", { count: elseCount })}</span>
 		</div>
 	</div>
 	<div class="quickAddCommandControls">
 		<IconButton
 			iconId="settings"
-			label={`Edit condition for ${summary}`}
+			label={t("rowActions.editConditionFor", { name: summary })}
 			extraClass="clickable"
 			onclick={() => onConfigureCondition(command)}
 		/>
 		<IconButton
 			iconId="corner-down-right"
-			label={`Edit then branch for ${summary}`}
+			label={t("rowActions.editThenBranchFor", { name: summary })}
 			extraClass="clickable"
 			onclick={() => onEditThenBranch(command)}
 		/>
 		<IconButton
 			iconId="corner-down-left"
-			label={`Edit else branch for ${summary}`}
+			label={t("rowActions.editElseBranchFor", { name: summary })}
 			extraClass="clickable"
 			onclick={() => onEditElseBranch(command)}
 		/>
 		<IconButton
 			iconId="trash-2"
-			label={`Delete ${command.name}`}
+			label={t("rowActions.delete", { name: command.name })}
 			extraClass="clickable"
 			onclick={() => onDeleteCommand(command.id)}
 		/>
 		<DragHandle
-			label={`Reorder ${command.name}`}
+			label={t("rowActions.reorder", { name: command.name })}
 			{dragDisabled}
 			onDragStart={startDrag}
 			{onMoveUp}

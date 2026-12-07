@@ -1,17 +1,10 @@
 import { NAME_VALUE_REGEX } from "../constants";
+import { t } from "../i18n";
 
 /**
- * What the string currently being formatted will BECOME once the user answers.
- *
- * A runtime prompt is a question with no question text: the modal shows the
- * choice's name and an empty box, so a Template's title prompt and a Capture's
- * text prompt are indistinguishable (issue #1546). The scope is what lets a
- * prompt say what it is asking for.
- *
- * The scope is DECLARED by the caller, never inferred from which `format*`
- * method ran: `formatFileContent` is shared by template bodies, capture bodies,
- * `quickAddApi.format` and the AI agent, so a capture-specific label derived
- * from the method would be a lie in three of those four cases.
+ * What the string being formatted becomes once the user answers, so a prompt
+ * can say what it asks for. Declared by the caller, never inferred from the
+ * `format*` method, which several unrelated callers share.
  */
 export type PromptScopeKind =
 	| "noteTitle"
@@ -34,12 +27,9 @@ export type PromptScopeKind =
 export interface PromptRunContext {
 	choiceName?: string;
 	/**
-	 * Identity of the PROMPT SITE for input-draft keys. Usually the choice id,
-	 * but an included `{{TEMPLATE:...}}` renders through its own formatter and
-	 * raises its own `{{VALUE}}` prompt, so it must not share the parent's key -
-	 * otherwise the second prompt of one run opens pre-filled with the first's
-	 * answer. Must be stable ACROSS runs (draft recovery after a cancel depends
-	 * on it), so it can never be a per-run value such as a fresh uuid.
+	 * Prompt-site identity for input-draft keys. An included `{{TEMPLATE:...}}`
+	 * needs its own, or its prompt opens pre-filled with the parent's answer.
+	 * Must be stable across runs, since draft recovery after a cancel uses it.
 	 */
 	draftScopeId?: string;
 	destination?: string;
@@ -63,82 +53,46 @@ interface ScopeCopy {
 }
 
 /**
- * Scopes whose surrounding literal text is CONTENT FORMATTING rather than part
- * of the answer. A capture format is a one-line template: `- [ ] {{VALUE}}`
- * still asks for exactly "the text to capture", because the checkbox prefix is
- * decoration nobody types.
- *
- * Everything else uses the strict rule. A PATH's literals are part of the
- * answer (`Daily/{{VALUE}}.md`), and so, in practice, are a template BODY's:
- * a body of "---\nclient: {{VALUE}}\n---\n# Onboarding" has exactly one token
- * but is asking for a client name, not for the note's content.
+ * Scopes whose literal text is decoration: `- [ ] {{VALUE}}` still asks for the
+ * text to capture. Paths and template bodies use the strict rule, since their
+ * literals are part of the answer.
  */
 const FORMATTING_LITERAL_SCOPES: ReadonlySet<PromptScopeKind> = new Set([
 	"captureText",
 ]);
 
-const SCOPE_COPY: Record<Exclude<PromptScopeKind, "generic">, ScopeCopy> = {
-	noteTitle: {
-		ask: "Note title",
-		hint: "Title for the new note",
-		partOf: "Part of the new note's title",
-	},
-	captureTarget: {
-		// "Capture to" also accepts `property:`, `#tag` and `folder:` filters that
-		// drive a note picker, so the copy deliberately says "destination" rather
-		// than "path" or "note".
-		ask: "Capture target",
-		hint: "Where to capture to",
-		partOf: "Part of the capture destination",
-	},
-	captureText: {
-		ask: "Text to capture",
-		hint: "Text to add to the note",
-		partOf: "Part of the text added to the note",
-	},
-	propertyName: {
-		ask: "Property",
-		hint: "Property name",
-		partOf: "Part of the property name",
-	},
-	propertyValue: {
-		ask: "Property value",
-		hint: "Value to capture",
-		partOf: "Part of the property value",
-	},
-	noteBody: {
-		ask: "Note content",
-		hint: "Text inserted into the note",
-		partOf: "Part of the text inserted into the note",
-	},
-	folder: {
-		ask: "Folder",
-		hint: "Folder for the new note",
-		partOf: "Part of the folder path",
-	},
-	templatePath: {
-		ask: "Template",
-		hint: "Path to the template file",
-		partOf: "Part of the template path",
-	},
-	lineTarget: {
-		// The answer is an ANCHOR that is searched for, not the text that gets
-		// written, so both strings say "find" (and neither promises where exactly
-		// the capture lands, which depends on insert-before / insert-at-end).
-		ask: "Line to find",
-		hint: "Existing line to anchor the capture to",
-		partOf: "Part of the line to find",
-	},
-	filePath: {
-		ask: "File to open",
-		hint: "Path to the file to open",
-		partOf: "Part of the file path",
-	},
+/**
+ * Locale key for each scope that has copy. A typed record, so adding a scope
+ * to the union fails to compile until it is listed here.
+ */
+const COPY_KEY: Record<Exclude<PromptScopeKind, "generic">, string> = {
+	noteTitle: "promptScope.noteTitle",
+	captureTarget: "promptScope.captureTarget",
+	captureText: "promptScope.captureText",
+	propertyName: "promptScope.propertyName",
+	propertyValue: "promptScope.propertyValue",
+	noteBody: "promptScope.noteBody",
+	folder: "promptScope.folder",
+	templatePath: "promptScope.templatePath",
+	lineTarget: "promptScope.lineTarget",
+	filePath: "promptScope.filePath",
 };
 
-// Anchored copy of NAME_VALUE_REGEX: `{{VALUE}}` / `{{NAME}}` with optional
-// `|options`, and nothing else. Built from the shared source so the two can
-// never drift.
+/**
+ * Copy for a scope, read through t() on every call. A module-level table would
+ * be evaluated before the plugin sets its locale and would freeze the English
+ * fallback for every user.
+ */
+function scopeCopy(scope: Exclude<PromptScopeKind, "generic">): ScopeCopy {
+	const key = COPY_KEY[scope];
+	return {
+		ask: t(`${key}.ask`),
+		hint: t(`${key}.hint`),
+		partOf: t(`${key}.partOf`),
+	};
+}
+
+// Anchored copy of NAME_VALUE_REGEX, built from its source so the two cannot drift.
 const SOLE_VALUE_TOKEN_REGEX = new RegExp(
 	`^(?:${NAME_VALUE_REGEX.source})$`,
 	"i",
@@ -182,11 +136,6 @@ export function valueAnswersWholeScope(
 		: isSoleValueToken(input);
 }
 
-/**
- * Whether a scope names a PATH. The preflight collector still needs the plain
- * path/content boolean (it gates image paste and the template-scan memo key),
- * so the two stay derived from one place.
- */
 export function isPathScope(scope: PromptScopeKind): boolean {
 	return (
 		scope === "noteTitle" ||
@@ -226,7 +175,7 @@ export function describeValuePrompt(
 	soleValue: boolean,
 ): ValuePromptCopy {
 	if (scope === "generic") return {};
-	const copy = SCOPE_COPY[scope];
+	const copy = scopeCopy(scope);
 	return soleValue
 		? { title: copy.ask, placeholder: copy.hint }
 		: { placeholder: copy.partOf };
@@ -248,8 +197,6 @@ export function elideMiddlePath(path: string, maxLength = 44): string {
 	if (segments.length === 1) return path;
 
 	const last = segments[segments.length - 1];
-	// One folder: dropping it is the only elision available, and the file name is
-	// the half worth keeping.
 	if (segments.length === 2) {
 		const elided = `${ELIDE_MARKER}/${last}`;
 		return elided.length < path.length ? elided : path;
@@ -257,9 +204,8 @@ export function elideMiddlePath(path: string, maxLength = 44): string {
 
 	const first = segments[0];
 	const elided = `${first}/${ELIDE_MARKER}/${last}`;
-	// Dropping every middle folder is the shortest form this can take; if even
-	// that overflows, the CSS ellipsis handles the rest rather than mangling the
-	// name into something that looks like a different file.
+	// If even this overflows, the CSS ellipsis handles the rest rather than
+	// mangling the name into what looks like a different file.
 	return elided.length < path.length ? elided : path;
 }
 
@@ -277,7 +223,6 @@ export function buildPromptContextLine(
 
 	const parts: string[] = [];
 	const name = context.choiceName?.trim();
-	// Omitted when it is already the title, so the name is never printed twice.
 	if (name && name !== title?.trim()) parts.push(name);
 
 	const destination =

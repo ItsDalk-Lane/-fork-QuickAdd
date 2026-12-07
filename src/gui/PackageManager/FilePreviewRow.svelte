@@ -147,9 +147,9 @@
 			>
 				<option value="write">{t("packageManager.fileRow.writeAction")}</option>
 				{#if destinationExists}
-					<option value="overwrite">{t("packageManager.fileRow.overwriteAction")}</option>
+					<option value="overwrite">{t("packageManager.overwriteAction")}</option>
 				{/if}
-				<option value="skip">{t("packageManager.fileRow.skipAction")}</option>
+				<option value="skip">{t("packageManager.skipAction")}</option>
 			</select>
 		</div>
 		<div

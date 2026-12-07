@@ -1,11 +1,12 @@
 import type { Model } from "./Provider";
 import type { OpenAIModelParameters } from "./OpenAIModelParameters";
+import { t } from "../i18n";
 
 /**
  * Sampling parameters and automatic recovery when a model rejects them.
  *
- * Current frontier models reject sampling parameters outright with a 400
- * (verified live 2026-07-07): OpenAI reasoning models answer
+ * Current frontier models reject sampling parameters outright with a 400:
+ * OpenAI reasoning models answer
  * `unsupported_parameter` / "Unsupported value: 'temperature'", and Anthropic's
  * current generation answers "`temperature` is deprecated for this model."
  * A settings slider must never turn into an opaque hard failure, so the
@@ -14,7 +15,7 @@ import type { OpenAIModelParameters } from "./OpenAIModelParameters";
  * provider rejects them anyway — telling the user what happened.
  */
 
-export const SAMPLING_PARAM_KEYS = [
+const SAMPLING_PARAM_KEYS = [
 	"temperature",
 	"top_p",
 	"frequency_penalty",
@@ -24,11 +25,21 @@ export const SAMPLING_PARAM_KEYS = [
 export type SamplingParamKey = (typeof SAMPLING_PARAM_KEYS)[number];
 
 /** Human labels for notices — mirror the names shown in command settings. */
+// `label` is a getter so it resolves through t() at access time: this table is a
+// module-level constant evaluated before main.ts calls setLocale().
 const PARAM_LABELS: Record<SamplingParamKey, string> = {
-	temperature: "Temperature",
-	top_p: "Top P",
-	frequency_penalty: "Frequency penalty",
-	presence_penalty: "Presence penalty",
+	get temperature() {
+		return t("ai.samplingTemperatureName");
+	},
+	get top_p() {
+		return t("ai.samplingTopPName");
+	},
+	get frequency_penalty() {
+		return t("ai.samplingFrequencyPenaltyName");
+	},
+	get presence_penalty() {
+		return t("ai.samplingPresencePenaltyName");
+	},
 };
 
 export function sentSamplingParams(

@@ -56,6 +56,9 @@ const zhCN = {
 		testing: "正在测试…",
 		thisProvider: "此提供商",
 		untitledProvider: "未命名的提供商",
+		askMe: "每次询问",
+		retiredOption: "{name}（已弃用）",
+		missingModelOption: "（已失效）{label}",
 },
 	command: {
 		run: "运行",
@@ -101,6 +104,7 @@ const zhCN = {
 		skip: "跳过",
 		skipTooltip: "留空",
 		addCustom: "添加自定义值",
+		addCustomOption: "添加“{label}”",
 		notInList: "不在列表中…",
 		submit: "提交",
 		search: "搜索",
@@ -116,6 +120,8 @@ const zhCN = {
 		searchOptionsPlaceholder: "搜索选项…",
 		enterValueToAdd: "请输入要添加的值。",
 		peekAtNote: "预览笔记",
+		peekCompact: "预览",
+		peekAtNoteAria: "预览这篇笔记。你的草稿会保留。",
 		typeToSearch: "输入以搜索…",
 		nounFolder: "文件夹",
 		nounChoice: "选项",
@@ -125,6 +131,10 @@ const zhCN = {
 	onePageInput: {
 		optionalBadge: "（可选）",
 		chooseFileForField: "QuickAdd：请为「{label}」选择一个文件。",
+		chooseOptionForField: "QuickAdd：请为“{label}”选择一个选项。",
+		multiSearchOrAdd: "搜索或输入以添加…",
+		multiSearchAndSelect: "搜索并选择…",
+		removePick: "移除 {label}",
 		note: "笔记",
 		notePlaceholder: "搜索笔记或新建笔记",
 		noteSearchUnavailable: "笔记搜索不可用。请输入新笔记标题。",
@@ -175,8 +185,6 @@ const zhCN = {
 			name: "启动时运行",
 			desc: "Obsidian 启动时执行此 Macro",
 		},
-		relativeOffsetPlaceholder: "-2",
-		relativeOffsetUnitPlaceholder: "天",
 
 		closeButton: "关闭",
 
@@ -184,6 +192,8 @@ const zhCN = {
 		editBranchTitle: "编辑{branch}命令",
 		branchThen: "Then 分支",
 		branchElse: "Else 分支",
+		thenCount: "Then：{count}",
+		elseCount: "Else：{count}",
 		conditionType: {
 			name: "条件类型",
 			desc: "选择此条件的求值方式。",
@@ -330,6 +340,7 @@ const zhCN = {
 		lastMonth: "上月",
 		custom: "自定义…",
 		aVariable: "某个变量…",
+		dayPlaceholder: "day",
 	},
 	choiceCommands: {
 		commandPalette: "添加到命令面板",
@@ -390,8 +401,6 @@ const zhCN = {
 		},
 		noProvidersYet: "还没有提供商。添加一个即可使用 AI 命令。",
 		retiredCount: "{count} 个已弃用",
-		thisProvider: "此提供商",
-		deleteProviderWarn: "使用其模型的命令将需要改用其他模型。",
 		defaultsHeading: "默认设置",
 		providers: {
 			name: "AI 提供商",
@@ -499,8 +508,6 @@ const zhCN = {
 		settingsTitle: "AI 助手设置",
 		docsLink: "文档",
 		browseModelsTitle: "浏览 {provider} 的模型",
-		samplingParamsRejected:
-			"{model} 不接受 {labels} 参数{labelSuffix}，QuickAdd 已不带{pronoun}重试。可在此命令的高级设置中移除{pronoun}。",
 		samplingParamsRejectedChat:
 			"{model} 不接受 {labels} 参数{labelSuffix}，QuickAdd 已不带{pronoun}重试。",
 		toolConfirmArgs: "AI 请求使用以下参数执行此工具调用。",
@@ -547,6 +554,10 @@ const zhCN = {
 		selectOneModel: "请至少选择一个模型。",
 		noModelsSelected: "未选择要导入的模型。",
 		customProviderAdded: "已添加自定义提供商。点击「编辑」进行配置。",
+		customProviderAddedOpenList: "已添加自定义提供商。请在列表中打开它进行配置。",
+		took: "耗时 {elapsed}。",
+		systemPromptLiteralNote:
+			"QuickAdd 会按原样把系统提示发送给模型——此处的 {{DATE}} 等格式语法不会被解析。只有提示词模板会被格式化。",
 	},
 
 	choiceBuilder: {
@@ -638,8 +649,6 @@ const zhCN = {
 			recognizedPicker: "已识别带筛选的文件选取器：{summary}。",
 		},
 		captureForm: {
-			templateFormatSyntaxHint: "包含格式语法——将在运行时解析。",
-			templateNotFound: "未找到模板",
 			selectionFollowGlobal: "跟随全局设置",
 			selectionUse: "使用选区",
 			selectionIgnore: "忽略选区",
@@ -947,6 +956,9 @@ const zhCN = {
 	},
 
 	promptPeek: {
+		peekTooltip: "查看笔记而不丢失当前草稿。{shortcut}",
+		peekTooltipNoShortcut: "查看笔记而不丢失当前草稿。",
+		returnHint: "按 {shortcut} 返回提示",
 		returnButton: "返回",
 		returnTooltip: "返回提示而不插入",
 		dropTooltip: "将所选文本放入草稿并返回",
@@ -962,6 +974,54 @@ const zhCN = {
 		hint: "查看笔记、复制或选中文本，然后回来。你的草稿仍保留。",
 	},
 
+	rowActions: {
+		configure: "配置「{name}」",
+		configureUntitled: "配置",
+		duplicate: "复制「{name}」",
+		duplicateUntitled: "复制",
+		delete: "删除「{name}」",
+		deleteUntitled: "删除",
+		moreOptions: "「{name}」的更多选项",
+		moreOptionsUntitled: "更多选项",
+		commandPalette: "命令面板：{name}",
+		commandPaletteUntitled: "命令面板",
+		reorder: "重新排序「{name}」",
+		reorderUntitled: "重新排序",
+		removeFolder: "移除文件夹 {name}",
+		editConditionFor: "编辑「{name}」的条件",
+		editThenBranchFor: "编辑「{name}」的 Then 分支",
+		editElseBranchFor: "编辑「{name}」的 Else 分支",
+	},
+	promptScope: {
+		noteTitle: { ask: "笔记标题", hint: "新笔记的标题", partOf: "新笔记标题的一部分" },
+		captureTarget: { ask: "捕获目标", hint: "要捕获到哪里", partOf: "捕获目标的一部分" },
+		captureText: { ask: "要捕获的文本", hint: "要添加到笔记的文本", partOf: "要添加到笔记的文本的一部分" },
+		propertyName: { ask: "属性", hint: "属性名", partOf: "属性名的一部分" },
+		propertyValue: { ask: "属性值", hint: "要捕获的值", partOf: "属性值的一部分" },
+		noteBody: { ask: "笔记内容", hint: "要插入笔记的文本", partOf: "要插入笔记的文本的一部分" },
+		folder: { ask: "文件夹", hint: "新笔记所在的文件夹", partOf: "文件夹路径的一部分" },
+		templatePath: { ask: "模板", hint: "模板文件的路径", partOf: "模板路径的一部分" },
+		lineTarget: { ask: "要查找的行", hint: "作为捕获锚点的已有行", partOf: "要查找的行的一部分" },
+		filePath: { ask: "要打开的文件", hint: "要打开的文件的路径", partOf: "文件路径的一部分" },
+	},
+	templateInsertModes: {
+		cursor: { label: "在光标处插入", description: "在编辑器的光标位置插入模板。" },
+		top: { label: "在顶部插入", description: "在笔记的 frontmatter 下方插入模板；没有 frontmatter 时插在最顶部。" },
+		bottom: { label: "追加到底部", description: "将模板内容添加到笔记末尾。" },
+		replace: { label: "替换笔记内容", description: "用模板替换整篇笔记的内容。" },
+	},
+	editorCommands: {
+		Copy: "复制",
+		Cut: "剪切",
+		Paste: "粘贴",
+		"Paste with format": "带格式粘贴",
+		"Select active line": "选中当前行",
+		"Select link on active line": "选中当前行上的链接",
+		"Move cursor to file start": "光标移到文件开头",
+		"Move cursor to file end": "光标移到文件末尾",
+		"Move cursor to line start": "光标移到行首",
+		"Move cursor to line end": "光标移到行尾",
+	},
 	choiceSuggester: {
 		defaultPlaceholder: "选择一个选项",
 		previewPlaceholder: "预览将显示在此处",
@@ -997,6 +1057,7 @@ const zhCN = {
 		defaultNewCapture: "新建捕获",
 		defaultNewMacro: "新建 Macro",
 		defaultNewFolder: "新建文件夹",
+		unreadableFolder: "QuickAdd 无法读取此文件夹的内容。它们仍保存在 data.json 中。",
 		duplicated: "已复制「{name}」。",
 	},
 
@@ -1233,6 +1294,7 @@ const zhCN = {
 		missingRefFile: "未打包且不在你的 vault 中",
 		unreferencedFiles: "未引用的文件",
 		orphanAssetDesc: "已打包但未被任何选项使用",
+		orphanAssetSuffix: "：已打包但未被任何选项使用",
 		ackReviewedWithUnbundled:
 			"我已逐一检查上方打包的脚本并信任其来源，包括未包含、无法展示的脚本。",
 		ackReviewed: "我已逐一检查上方脚本并信任其来源。",
@@ -1457,6 +1519,8 @@ const zhCN = {
 		whatPackageExporter: "包导出器",
 		whatPackageImporter: "包导入器",
 		whatFieldPreview: "此字段的预览",
+		whatMacroSettings: "此 Macro 的设置",
+		whatIconSetting: "图标设置",
 		deleteModelConfirm: "确定要删除 {name} 吗？",
 		modelNamePrompt: "模型名称",
 		maxTokensPrompt: "最大 tokens",
@@ -1550,7 +1614,7 @@ const zhCN = {
 	},
 	templater: {
 		settleAdapterFallback: "waitForFileSettle：适配器/状态失败，已回退 – {error}",
-		teardownFailed: "withTemplaterFileCreationSuppressed：teardown 失败 – {error}",
+		teardownFailed: "{context}：teardown 失败 – {error}",
 		stopChangingFallback: "waitForFileToStopChanging：适配器/状态失败，已回退 – {error}",
 		rollbackFailed: "Templater 出错后回滚 {path} 失败：{error}",
 		cursorJumpApiFailed: "jumpToNextTemplaterCursorIfPossible：API 失败 – {error}",
@@ -1595,6 +1659,7 @@ const zhCN = {
 			nounFolders: "个文件夹",
 			andJoiner: "和",
 			macroCommandsUnreadable: "QuickAdd 无法读取此 Macro 的命令。删除它也会一并删除 data.json 中存储的命令。",
+			folderContentsUnreadable: "QuickAdd 无法读取此文件夹的内容。删除它也会一并删除 data.json 中仍保存在它名下的内容。",
 			deleteMacroWarning: "删除此选项也会删除其 Macro 命令。",
 			deleteNoun: "删除{noun}",
 		secretClearFailed: "无法清除用户脚本密钥。该{noun}未被删除。",
@@ -1622,7 +1687,7 @@ const zhCN = {
 		choiceNotFound: "找不到选项 '{name}'。",
 		choiceInvalid: "{name} 中的选项无效",
 		conditionalScriptMustReturnBoolean: "条件脚本 '{path}' 必须返回布尔值。",
-		openFilePathTraversal: "OpenFile: 路径 '{path}' 中不允许路径穿越",
+		openFilePathTraversal: "OpenFile：“{path}”指向 vault 之外",
 		openFileNotFound: "OpenFile: '{path}' 不存在或不是文件",
 		openFileFailed: "OpenFile: 打开文件 '{path}' 失败：{error}",
 		fileNotFound: "未找到 {path}",
@@ -1656,10 +1721,8 @@ const zhCN = {
 		postProcessFrontMatterFailed: "对文件 {path} 进行 frontmatter 后处理失败：{error}。文件已成功创建，但结构化变量可能未正确格式化。这通常是因为变量值包含意外类型，或 Obsidian 的 YAML 处理器遇到问题。请查看控制台，了解是哪些变量导致了问题。",
 		skipUnsafeFrontmatterKeyPath: "为避免原型污染，已跳过不安全键路径 \"{path}\" 的 frontmatter 赋值。",
 		openDocsFailed: "QuickAdd：打开文档失败（{url}）：{error}",
-		migrateTemplateFolderFailed: "迁移模板文件夹路径失败。",
 		nothingSelected: "未选中任何内容。",
-		noActiveMarkdownEditorCommand: "没有活动的 Markdown 编辑器。",
-		noActiveMarkdownView: "没有活动的 Markdown 视图。",
+		editorNoActiveMarkdownView: "没有活动的 Markdown 编辑器。",
 		formattedPasteFailed: "带格式粘贴失败，将回退为纯文本粘贴：{error}",
 		readClipboardTextFailed: "读取剪贴板文本失败：{error}",
 		noInternalLinkOnLine: "第 {line} 行未找到内部链接。",
@@ -1668,10 +1731,8 @@ const zhCN = {
 		loadUserScriptFileFailed: "加载文件 {path} 失败。",
 		customCreateRowRenderFailed: "customCreateRow 渲染失败：{error}",
 		customRenderItemFailed: "customRenderItem 渲染失败：{error}",
-		modelPinnedProviderNoLongerServes:
-			"resolveModel：固定提供商 '{provider}' 已不再提供 '{name}'，回退到 '{fallback}'。",
-		modelServedByMultipleProviders:
-			"resolveModel：'{name}' 由多个提供商提供（{candidates}）。请固定其中一个（如 {example}），或使用限定形式，以保证调用稳定。",
+		modelPinnedProviderNoLongerServes: "模型“{name}”固定使用提供商“{provider}”，但该提供商已不再提供此模型。改用“{fallback}”——请在命令设置中重新选择模型以再次固定。",
+		modelServedByMultipleProviders: "模型“{name}”由 {count} 个提供商提供；正在使用“{provider}”。请写明提供商以明确选择：{candidates}。",
 		namedValueConflictingOptionLists:
 			"Formatter：命名值 '{name}' 已存在但选项列表配置不同，保留首次定义。",
 		noJsCodeBlock: "未在笔记中找到 ```js（或 ```javascript）代码块。",
@@ -1682,8 +1743,9 @@ const zhCN = {
 		invalidEditorCommandType: "无效的编辑器命令类型",
 		qualifiedModelNameShadowed:
 			"resolveModel：'{name}' 由多个提供商提供——请在命令中固定一个或使用对象形式 { name: \"{name}\", provider: \"{provider}\" } 消除歧义。",
-		secretStorageReadFailed:
-			"读取 SecretStorage '{name}' 失败：{error}",
+		secretStorageReadFailed: "读取{description}“{name}”失败：{error}",
+		secretStorageEntry: "SecretStorage 条目",
+		userScriptSecretStorageEntry: "用户脚本 SecretStorage 条目",
 		secretStorageWriteFailed:
 			"写入 SecretStorage '{name}' 失败：{error}",
 		suggesterEmptyDisplayValues:
@@ -1708,18 +1770,14 @@ const zhCN = {
 		providerModelsEndpointEmpty: "该提供商的模型端点没有返回任何可用的模型。",
 		providerRejectedModelsRequest: "提供商拒绝了模型列表请求：{error}",
 		providerModelsResponseNotList: "提供商的模型响应不是列表。",
-		onlineFeaturesDisabledAIAssistant: "在线功能已在设置中禁用。请启用它们才能使用 AI Assistant。",
 		tooManyChunkedPrompts: "QuickAdd 会把这个分块 AI 请求拆成超过 {limit} 个提示，超出安全上限。请增大分块大小、改用更大的分块分隔符，或减少输入文本。",
 		chunkTemplateMissingChunkRef: "分块提示模板没有引用分块文本。请在提示模板中加入 {{VALUE:chunk}}，这样每个分块才会被插入。",
 		promptOverheadExceedsContext: "预估的提示开销（{overhead} 个 token）超出了模型的整个上下文窗口（{context} 个 token）。请缩短系统提示或提示模板，或改用上下文窗口更大的模型。",
 		chunkedPromptStoppedAfterFailure: "此前已出现失败，分块提示随之停止。",
 		chunkedRequestExceededRequestLimit: "分块 AI 请求超出了 {limit} 次提供商请求的安全上限。",
-		blockingRequestOnlineDisabled: "请求已阻止：在线功能已在设置中禁用。",
 		invalidToolName: "工具名称「{name}」无效。工具名称必须匹配 {pattern}。",
-		duplicateToolName: "工具名称「{name}」重复。",
 		agentAlreadyRunning: "该 agent 已经在运行 generate() 调用。请等待它完成，或为并发运行创建单独的 agent。",
 		concurrentStatefulRuns: "此上下文中已有另一个使用 assignToVariable 的 AI 运行——它们会竞争共享变量。请按顺序运行。",
-		agentRequestOnlineDisabled: "已拒绝 AI 请求：在线功能已在设置中禁用。",
 		assignToVariableEmpty: "assignToVariable 不能为空。",
 		assignToVariableReserved: "assignToVariable「{name}」是保留名称（会劫持格式化器的内置 token）。",
 		assignToVariableQuotedSuffix: "assignToVariable「{name}」不能以「-quoted」结尾（与引述输出的变量冲突）。",

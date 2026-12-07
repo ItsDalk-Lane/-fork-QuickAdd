@@ -2,7 +2,10 @@ import { Platform, setIcon } from "obsidian";
 import type { ButtonComponent } from "obsidian";
 import { createOwnedElement } from "../../utils/activeWindow";
 import { peekShortcutTooltip } from "../promptShortcuts";
+import { t } from "../../i18n";
 
+/** The English wording of the labels, which the tests pin. The button reads its
+ * label from the locale tables, so a Chinese UI keeps the Chinese label. */
 export const PEEK_BUTTON_LABEL = "Peek at note";
 export const PEEK_BUTTON_LABEL_COMPACT = "Peek";
 
@@ -36,11 +39,13 @@ export function stylePeekButton(button: ButtonComponent): ButtonComponent {
 	const compact = useCompactPromptChrome(
 		button.buttonEl.ownerDocument.defaultView,
 	);
-	button.setButtonText(compact ? PEEK_BUTTON_LABEL_COMPACT : PEEK_BUTTON_LABEL);
+	button.setButtonText(
+		compact ? t("common.peekCompact") : t("common.peekAtNote"),
+	);
 	button.setTooltip(peekShortcutTooltip(!Platform.isMobile));
 	button.buttonEl.setAttribute(
 		"aria-label",
-		"Peek at the note. Your draft stays.",
+		t("common.peekAtNoteAria"),
 	);
 	button.buttonEl.classList.add("qa-peek-button");
 

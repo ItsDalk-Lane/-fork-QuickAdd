@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { App } from "obsidian";
-import type QuickAdd from "../../../main";
+import type { ChoiceBuilderPlugin } from "../../../types/pluginContext";
 import type ICaptureChoice from "../../../types/choices/ICaptureChoice";
 import { setPropertyCaptures } from "../../../types/choices/ICaptureChoice";
 import type { PropertyCapture } from "../../../types/choices/ICaptureChoice";
@@ -10,7 +10,7 @@ import { t } from "../../../i18n";
 let { choice, app, plugin, captureFormat = "" }: {
 	choice: ICaptureChoice;
 	app: App;
-	plugin: QuickAdd;
+	plugin: ChoiceBuilderPlugin;
 	/** The format an empty per-row value falls back to (shown as placeholder). */
 	captureFormat?: string;
 } = $props();

@@ -1,4 +1,5 @@
 import { createOwnedElement, createOwnedTextNode } from "./utils/activeWindow";
+import { t } from "./i18n";
 
 type DevelopmentInfo = {
 	branch: string | null;
@@ -36,7 +37,7 @@ export function renderDevelopmentInfo(
 	}
 
 	if (info.dirty !== null) {
-		const statusText = info.dirty ? "Yes (uncommitted changes)" : "No";
+		const statusText = info.dirty ? "Yes (uncommitted changes)" : t("common.no");
 		const statusClass = info.dirty
 			? "qa-dev-dirty-status"
 			: "qa-dev-clean-status";

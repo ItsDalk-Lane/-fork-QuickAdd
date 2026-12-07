@@ -2,9 +2,8 @@
 	import { filterFlatChoices, computeRootSelections, computeSummary } from "./exportSelection";
 	import type { App } from "obsidian";
 	import { Notice } from "obsidian";
-	import type QuickAdd from "../../main";
-	import { t } from "../../i18n";
 	import type IChoice from "../../types/choices/IChoice";
+import { t } from "../../i18n";
 
 	import {
 		childChoicesOf,
@@ -19,15 +18,16 @@
 	} from "../../services/packageExportService";
 	import type { QuickAddPackageAssetKind } from "../../types/packages/QuickAddPackage";
 	import ObsidianIcon from "../components/ObsidianIcon.svelte";
+	import { confirmAction } from "../confirmAction";
 
 	let {
 		app,
-		plugin,
+		pluginVersion,
 		allChoices,
 		close,
 	}: {
 		app: App;
-		plugin: QuickAdd;
+		pluginVersion: string;
 		allChoices: IChoice[];
 		close: () => void;
 	} = $props();
@@ -127,7 +127,7 @@
 				choices: allChoices,
 				rootChoiceIds,
 				excludedChoiceIds: Array.from(excludedChoiceIds),
-				quickAddVersion: plugin.manifest.version,
+				quickAddVersion: pluginVersion,
 			});
 
 			exportWarnings = captureWarnings(result);
@@ -188,6 +188,14 @@
 				app,
 				buildResult.pkg,
 				trimmedPath,
+				{
+					confirmOverwrite: (path) =>
+						confirmAction(app, {
+							title: t("packageManager.exportConfirmOverwriteTitle"),
+							message: t("packageManager.exportConfirmOverwriteBody", { path }),
+							action: t("packageManager.exportOverwriteAction"),
+						}),
+				},
 			);
 			const choiceCount = buildResult.pkg.choices.length;
 			const choiceLabel = `${choiceCount} choice${choiceCount === 1 ? "" : "s"}`;
@@ -230,7 +238,7 @@
 						id="qa-export-filter"
 						type="search"
 						enterkeyhint="search"
-						placeholder={t("packageManager.filterChoicesPlaceholder")}
+						placeholder={t("choiceView.filterPlaceholder")}
 						bind:value={searchQuery}
 						autocapitalize="off"
 						autocorrect="off"
@@ -247,7 +255,7 @@
 						<div class="setting-item mod-empty-state">
 							<div class="setting-item-info">
 								<div class="setting-item-name">
-									No choices match the current filter.
+									{t("packageManager.emptyFilter")}
 								</div>
 							</div>
 						</div>
